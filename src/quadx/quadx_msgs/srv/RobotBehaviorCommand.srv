@@ -1,0 +1,7 @@
+# RobotBehaviorCommand.srv
+# Command: [sit, up, walk]
+string command
+---
+# Execution result
+bool success
+string message
