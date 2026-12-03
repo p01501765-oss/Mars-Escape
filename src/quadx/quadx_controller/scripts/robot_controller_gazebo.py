@@ -2,26 +2,21 @@
 # Author: lnotspotl, abutalipovvv
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Float64MultiArray  
-from quadx_msgs.msg import RobotModeCommand, RobotVelocity  
-from quadx_msgs.srv import RobotBehaviorCommand
+from std_msgs.msg import Float64MultiArray
 from InverseKinematics import robot_IK
 from RobotController import RobotController
-import numpy as np
-import time
 
 USE_IMU = True
-RATE = 60
+RATE = 50  # Existing gait integration step is 0.02 s.
 STARTUP_DELAY = 3.0  # Seconds to wait before sending commands
 
 class RobotControllerNode(Node):
     def __init__(self):
         super().__init__("Robot_Controller")
 
-        # Startup delay - don't send commands immediately
-        self.start_time = time.time()
+        self.startup_delay = self.declare_parameter('startup_delay', STARTUP_DELAY).value
+        self.start_time = self.get_clock().now()
         self.startup_complete = False
-        self.get_logger().info(f"Controller starting - waiting {STARTUP_DELAY}s before sending commands...")
 
         # Declare parameters
         self.declare_parameter('verbose', False)
@@ -41,20 +36,16 @@ class RobotControllerNode(Node):
         self.inverseKinematics = robot_IK.InverseKinematics(body, legs)
 
         
-        self.joint_command_publisher = self.create_publisher(Float64MultiArray, "joint_group_controller/commands", 10)
-
-        
-        self.create_subscription(RobotModeCommand, "robot_mode", self.robot.mode_callback, 10)
-        self.create_subscription(RobotVelocity, "robot_velocity", self.robot.velocity_callback, 10)
-
-        
+        self.joint_command_publisher = self.create_publisher(
+            Float64MultiArray, "joint_group_controller/commands", 10
+        )
         self.timer = self.create_timer(1.0 / RATE, self.control_loop)
 
     def control_loop(self):
         # Wait for startup delay before sending any commands
         if not self.startup_complete:
-            elapsed = time.time() - self.start_time
-            if elapsed < STARTUP_DELAY:
+            elapsed = (self.get_clock().now() - self.start_time).nanoseconds / 1e9
+            if elapsed < self.startup_delay:
                 return  # Don't send commands yet
             else:
                 self.startup_complete = True
@@ -63,10 +54,8 @@ class RobotControllerNode(Node):
         if self.verbose:
             self.get_logger().info("Control loop triggered")
         
-        leg_positions = self.robot.run() # desired leg positions
-        
-        
         self.robot.change_controller()
+        leg_positions = self.robot.run()
 
         dx = self.robot.state.body_local_position[0]
         dy = self.robot.state.body_local_position[1]
@@ -93,9 +82,13 @@ class RobotControllerNode(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = RobotControllerNode()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
 
 if __name__ == "__main__":
     main()

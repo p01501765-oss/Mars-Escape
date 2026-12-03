@@ -7,7 +7,8 @@ from .RestController import RestController
 from .TrotGaitController import TrotGaitController
 from .CrawlGaitController import CrawlGaitController
 from .StandController import StandController
-from geometry_msgs.msg import Twist
+from sensor_msgs.msg import Imu
+from rclpy.qos import qos_profile_sensor_data
 from quadx_msgs.msg import RobotModeCommand, RobotVelocity
 from quadx_msgs.srv import RobotBehaviorCommand
 
@@ -42,20 +43,17 @@ class Robot:
         self.state = State(self.default_height)
         self.state.foot_locations = self.default_stance
         self.command = Command(self.default_height)
+        if self.node.declare_parameter('cmd_vel_default_gait', False).value:
+            self.currentController = self.trotGaitController
+        if imu:
+            self.node.create_subscription(Imu, 'imu/data', self.imu_callback, qos_profile_sensor_data)
 
-        # Start in REST mode - don't immediately jump to TROT
-        # User or cmd_vel can switch to TROT when ready
-        self.command.trot_event = False
-        self.command.rest_event = True
+        # Integrated simulation starts in TROT, which holds stance at zero velocity.
+        self.command.trot_event = self.currentController is self.trotGaitController
+        self.command.rest_event = not self.command.trot_event
         self.command.crawl_event = False
         self.command.stand_event = False
 
-        # Stay in REST initially
-        self.currentController = self.restController
-
-
-
-        
         self.node.create_subscription(RobotModeCommand, 'robot_mode', self.mode_callback, 10)
         self.node.create_subscription(RobotVelocity, 'robot_velocity', self.velocity_callback, 10)
 
@@ -92,6 +90,12 @@ class Robot:
                 self.command.stand_event = True
             
             self.change_controller()
+
+    def imu_callback(self, msg):
+        q = msg.orientation
+        roll, pitch, _ = tf_transformations.euler_from_quaternion((q.x, q.y, q.z, q.w))
+        self.state.imu_roll = roll
+        self.state.imu_pitch = pitch
 
     def velocity_callback(self, msg):
         if msg.robot_id == self.robot_id:

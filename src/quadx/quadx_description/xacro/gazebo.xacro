@@ -1,37 +1,54 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:macro name="robot_gazebo_sensors" params="robot_name">
+    <xacro:macro name="robot_gazebo_sensors" params="robot_name arm_enabled:=false guard_arm:=false">
 
-        <!-- Gazebo Fortress (Ignition) gz_ros2_control plugin -->
+        <!-- Gazebo Sim gz_ros2_control plugin -->
         <gazebo>
             <plugin name="gz_ros2_control::GazeboSimROS2ControlPlugin" filename="libgz_ros2_control-system.so">
-                <parameters>$(find quadx_description)/config/ros_control.yaml</parameters>
+                <xacro:if value="${arm_enabled}">
+                    <parameters>$(find mars_robot_description)/config/mars_robot_control.yaml</parameters>
+                    <xacro:if value="${guard_arm}">
+                        <ros>
+                            <remapping>/arm_controller/commands:=/arm_controller/limited_commands</remapping>
+                        </ros>
+                    </xacro:if>
+                </xacro:if>
+                <xacro:unless value="${arm_enabled}">
+                    <parameters>$(find quadx_description)/config/ros_control.yaml</parameters>
+                </xacro:unless>
             </plugin>
         </gazebo>
 
-        <!-- ros2_control for Gazebo Fortress -->
+        <!-- ros2_control for Gazebo Sim -->
         <ros2_control name="${robot_name}_GazeboSystem" type="system">
             <hardware>
                 <plugin>gz_ros2_control/GazeboSimSystem</plugin>
             </hardware>
 
+            <!-- Start in a crouched stance while the controllers activate. -->
             <!-- Left Front Leg -->
             <joint name="lf_hip_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.179</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="lf_upper_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.804</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="lf_lower_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-1.756</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
@@ -39,19 +56,25 @@
             <!-- Right Front Leg -->
             <joint name="rf_hip_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-0.179</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="rf_upper_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.804</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="rf_lower_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-1.756</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
@@ -59,19 +82,25 @@
             <!-- Left Hind Leg -->
             <joint name="lh_hip_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.179</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="lh_upper_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.880</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="lh_lower_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-1.761</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
@@ -79,31 +108,87 @@
             <!-- Right Hind Leg -->
             <joint name="rh_hip_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-0.179</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="rh_upper_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">0.880</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
             <joint name="rh_lower_leg_joint">
                 <command_interface name="position"/>
-                <state_interface name="position"/>
+                <state_interface name="position">
+                    <param name="initial_value">-1.761</param>
+                </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
             </joint>
+
+            <!-- Mars Escape Arm: enabled only in full robot mode -->
+            <xacro:if value="${arm_enabled}">
+                <joint name="base_joint">
+                    <command_interface name="position"/>
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                    <state_interface name="effort"/>
+                </joint>
+
+                <joint name="shoulder_joint">
+                    <command_interface name="position"/>
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                    <state_interface name="effort"/>
+                </joint>
+
+                <joint name="elbow_joint">
+                    <command_interface name="position"/>
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                    <state_interface name="effort"/>
+                </joint>
+
+                <joint name="wrist_joint">
+                    <command_interface name="position"/>
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                    <state_interface name="effort"/>
+                </joint>
+
+                <joint name="finger_joint_1">
+                    <command_interface name="position"/>
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                    <state_interface name="effort"/>
+                </joint>
+
+                <joint name="finger_joint_2">
+                    <param name="mimic">finger_joint_1</param>
+                    <param name="multiplier">1.0</param>
+                    <state_interface name="position"/>
+                </joint>
+
+                <joint name="finger_joint_3">
+                    <param name="mimic">finger_joint_1</param>
+                    <param name="multiplier">1.0</param>
+                    <state_interface name="position"/>
+                </joint>
+            </xacro:if>
         </ros2_control>
 
-        <!-- IMU Sensor - Gazebo Fortress (Ignition) -->
+        <!-- IMU Sensor - Gazebo Sim -->
         <gazebo reference="imu_link">
             <sensor name="imu_sensor" type="imu">
                 <always_on>true</always_on>
                 <update_rate>100</update_rate>
                 <visualize>false</visualize>
-                <topic>imu/data</topic>
+                <topic>/imu/data</topic>
                 <gz_frame_id>imu_link</gz_frame_id>
                 <imu>
                     <angular_velocity>
@@ -150,11 +235,11 @@
             </sensor>
         </gazebo>
 
-        <!-- Lidar Sensor - Gazebo Fortress (Ignition) -->
+        <!-- Lidar Sensor - Gazebo Sim -->
         <gazebo reference="laser_frame">
             <sensor name="lidar" type="gpu_lidar">
                 <pose>0 0 0 0 0 0</pose>
-                <topic>scan</topic>
+                <topic>/scan</topic>
                 <gz_frame_id>laser_frame</gz_frame_id>
                 <update_rate>10</update_rate>
                 <ray>
@@ -182,15 +267,17 @@
             </sensor>
         </gazebo>
 
-        <!-- Camera - Gazebo Fortress (Ignition) -->
+        <!-- Camera - Gazebo Sim -->
         <gazebo reference="camera_face">
             <sensor name="camera" type="camera">
+                <gz_frame_id>camera_face</gz_frame_id>
                 <pose>0 0 0 0 0 0</pose>
-                <topic>color/image_raw</topic>
+                <topic>/color/image_raw</topic>
                 <update_rate>30</update_rate>
                 <always_on>1</always_on>
                 <visualize>true</visualize>
                 <camera>
+                    <camera_info_topic>/color/camera_info</camera_info_topic>
                     <horizontal_fov>1.089</horizontal_fov>
                     <image>
                         <width>640</width>
@@ -205,46 +292,22 @@
             </sensor>
         </gazebo>
 
-        <!-- Foot contact sensors (optional) -->
-        <gazebo reference="lf_foot_link">
-            <sensor name="lf_foot_contact" type="contact">
+        <xacro:go2_foot_contact leg="rf"/>
+        <xacro:go2_foot_contact leg="lf"/>
+        <xacro:go2_foot_contact leg="rh"/>
+        <xacro:go2_foot_contact leg="lh"/>
+    </xacro:macro>
+
+    <xacro:macro name="go2_foot_contact" params="leg">
+        <gazebo reference="${leg}_foot_link">
+            <sensor name="${leg}_foot_contact" type="contact">
                 <always_on>true</always_on>
                 <update_rate>100</update_rate>
                 <contact>
-                    <collision>lf_foot_link_collision</collision>
+                    <!-- SDFormat merges the fixed foot link into the calf. -->
+                    <collision>${leg}_lower_leg_link_fixed_joint_lump__${leg}_foot_link_collision_1</collision>
                 </contact>
             </sensor>
         </gazebo>
-
-        <gazebo reference="rf_foot_link">
-            <sensor name="rf_foot_contact" type="contact">
-                <always_on>true</always_on>
-                <update_rate>100</update_rate>
-                <contact>
-                    <collision>rf_foot_link_collision</collision>
-                </contact>
-            </sensor>
-        </gazebo>
-
-        <gazebo reference="lh_foot_link">
-            <sensor name="lh_foot_contact" type="contact">
-                <always_on>true</always_on>
-                <update_rate>100</update_rate>
-                <contact>
-                    <collision>lh_foot_link_collision</collision>
-                </contact>
-            </sensor>
-        </gazebo>
-
-        <gazebo reference="rh_foot_link">
-            <sensor name="rh_foot_contact" type="contact">
-                <always_on>true</always_on>
-                <update_rate>100</update_rate>
-                <contact>
-                    <collision>rh_foot_link_collision</collision>
-                </contact>
-            </sensor>
-        </gazebo>
-
     </xacro:macro>
 </robot>

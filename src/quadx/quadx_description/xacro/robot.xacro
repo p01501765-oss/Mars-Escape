@@ -3,6 +3,8 @@
 <robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <xacro:arg name="DEBUG" default="false"/>
+    <xacro:arg name="enable_arm_control" default="false"/>
+    <xacro:arg name="guard_arm_commands" default="false"/>
 
     <xacro:include filename="$(find quadx_description)/xacro/const.xacro"/>
     <xacro:include filename="$(find quadx_description)/xacro/materials.xacro"/>
@@ -10,7 +12,10 @@
     <!-- <xacro:include filename="$(find quadx_description)/xacro/stairs.xacro"/> -->
     <xacro:include filename="$(find quadx_description)/xacro/gazebo.xacro"/>
     <!-- <xacro:include filename="$(find quadx_description)/launch/stairs.urdf.xacro"/> -->
-    <xacro:robot_gazebo_sensors robot_name="$(arg robot_name)"/>
+    <xacro:robot_gazebo_sensors
+        robot_name="$(arg robot_name)"
+        arm_enabled="$(arg enable_arm_control)"
+        guard_arm="$(arg guard_arm_commands)"/>
 
     <!-- <xacro:stairs stairs="15" xpos="0" ypos="0" zpos="0" /> -->
 

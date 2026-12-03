@@ -7,8 +7,6 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(slam_toolbox REQUIRED)
-find_package(nav2_map_server REQUIRED)
 
 # Install launch files
 install(DIRECTORY

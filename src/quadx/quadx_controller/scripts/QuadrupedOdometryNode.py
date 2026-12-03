@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
+import signal
+
 import rclpy
+from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
-from sensor_msgs.msg import Imu
+from rclpy.signals import SignalHandlerOptions
+from sensor_msgs.msg import Imu, JointState
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Quaternion, TransformStamped
 from std_msgs.msg import Int64
@@ -74,7 +78,8 @@ class DogOdometry(Node):
         self.delta_x_queue = deque(maxlen=self.filter_window_size)
         self.delta_y_queue = deque(maxlen=self.filter_window_size)
         
-        self.last_position_time = self.get_clock().now()
+        self.last_position_time = None
+        self.measured_velocity = (0.0, 0.0)
 
         self.gazebo_clock = Time()
         self.encoder_pos = 0
@@ -112,7 +117,7 @@ class DogOdometry(Node):
                 Imu,
                 'imu/data', # changed here
                 self.imu_callback,
-                qos_reliable
+                qos_best_effort
             )
 
         self.velocity_sub = self.create_subscription(
@@ -122,12 +127,16 @@ class DogOdometry(Node):
             qos_reliable
         )
 
-        self.joint_states_sub = self.create_subscription(
-            Float64MultiArray,
-            'joint_group_controller/commands',
-            self.joint_states_callback,
-            qos_reliable
-        )
+        self.use_measured_joints = self.declare_parameter('use_measured_joints', False).value
+        if self.use_measured_joints:
+            self.joint_states_sub = self.create_subscription(
+                JointState, 'joint_states', self.measured_joints_callback, qos_best_effort
+            )
+        else:
+            self.joint_states_sub = self.create_subscription(
+                Float64MultiArray, 'joint_group_controller/commands',
+                self.joint_states_callback, qos_reliable
+            )
 
         self.foot_contacts_sub = self.create_subscription(
             RobotFootContact,
@@ -205,6 +214,13 @@ class DogOdometry(Node):
                 f"Linear Y: {self.linear_velocity_y:.6f} m/s"
             )
 
+    def measured_joints_callback(self, msg):
+        positions = dict(zip(msg.name, msg.position))
+        names = [f'{leg}_{joint}_joint' for leg in ('rf', 'lf', 'rh', 'lh')
+                 for joint in ('hip', 'upper_leg', 'lower_leg')]
+        if all(name in positions for name in names):
+            self.joint_positions = [positions[name] for name in names]
+
     def joint_states_callback(self, msg):
         # Assume joint names are in order: FR_hip_joint, FR_thigh_joint, FR_calf_joint, ...
         if len(msg.data) != 12:
@@ -234,7 +250,7 @@ class DogOdometry(Node):
         (roll, pitch, yaw) = tf_transformations.euler_from_quaternion(orientation_list)
 
         self.theta = yaw  # Set theta only from IMU
-        self.imu_angular_velocity = -msg.angular_velocity.z
+        self.imu_angular_velocity = msg.angular_velocity.z if self.use_measured_joints else -msg.angular_velocity.z
 
         if self.verbose:
             self.get_logger().info(f"IMU Yaw: {self.theta:.6f} rad")
@@ -269,8 +285,10 @@ class DogOdometry(Node):
             return
 
         try:
-            foot_positions = self.fk_solver.forward_kinematics_all_legs(self.joint_positions)
-            self.foot_positions = foot_positions
+            if self.use_measured_joints:
+                self.foot_positions = self.go2_foot_positions()
+            else:
+                self.foot_positions = self.fk_solver.forward_kinematics_all_legs(self.joint_positions)
         except Exception as e:
             self.get_logger().error(f"Error in forward kinematics: {e}")
             self.foot_positions = [(0.0, 0.0, 0.0)] * 4
@@ -281,8 +299,30 @@ class DogOdometry(Node):
                 leg = ['FR', 'FL', 'RR', 'RL'][i]
                 self.get_logger().info(f"{leg} Foot Position: x={pos[0]:.4f}, y={pos[1]:.4f}, z={pos[2]:.4f}")
 
+    def go2_foot_positions(self):
+        # Match the revolute axes and offsets in leg.xacro and const.xacro.
+        positions = []
+        for leg in range(4):
+            hip, thigh, calf = self.joint_positions[3 * leg:3 * leg + 3]
+            side = -1 if leg % 2 == 0 else 1
+            hip_x = 0.1934 if leg < 2 else -0.1934
+            y = side * 0.0955
+            z = -0.213 * (math.cos(thigh) + math.cos(thigh + calf))
+            positions.append((
+                hip_x - 0.213 * (math.sin(thigh) + math.sin(thigh + calf)),
+                side * 0.0465 + y * math.cos(hip) - z * math.sin(hip),
+                y * math.sin(hip) + z * math.cos(hip),
+            ))
+        return positions
+
     def update_odometry(self):
         current_time = self.get_clock().now()
+        if self.last_position_time is None or current_time < self.last_position_time:
+            self.last_position_time = current_time
+            self.prev_foot_positions = [None] * 4
+            self.delta_x_queue.clear()
+            self.delta_y_queue.clear()
+            return
         dt = (current_time - self.last_position_time).nanoseconds / 1e9
         if dt <= 0.0:
             return
@@ -303,9 +343,9 @@ class DogOdometry(Node):
                     delta_y = foot_rel_y - self.prev_foot_positions[i][1]
 
                     # Robot displacement is the inverse of foot position changes
-                    delta_x_total += delta_x
-                    delta_y_total += -delta_y
-                    contact_count += 0.65
+                    delta_x_total += -delta_x if self.use_measured_joints else delta_x
+                    delta_y_total -= delta_y
+                    contact_count += 1 if self.use_measured_joints else 0.65
 
                     if self.verbose:
                         leg = ['FR', 'FL', 'RR', 'RL'][i]
@@ -318,6 +358,8 @@ class DogOdometry(Node):
 
                 # Update previous foot positions
                 self.prev_foot_positions[i] = (foot_rel_x, foot_rel_y)
+            else:
+                self.prev_foot_positions[i] = None
 
         if contact_count > 0:
             # Average displacements
@@ -332,6 +374,8 @@ class DogOdometry(Node):
             avg_delta_x = sum(self.delta_x_queue) / len(self.delta_x_queue)
             avg_delta_y = sum(self.delta_y_queue) / len(self.delta_y_queue)
 
+            self.measured_velocity = (avg_delta_x / dt, avg_delta_y / dt)
+
             # Update robot position considering orientation
             self.x += (avg_delta_x * math.cos(self.theta) - avg_delta_y * math.sin(self.theta))
             self.y += (avg_delta_x * math.sin(self.theta) + avg_delta_y * math.cos(self.theta))
@@ -340,8 +384,8 @@ class DogOdometry(Node):
                 self.get_logger().info(f"Odometry updated based on foot contacts: Δx={avg_delta_x:.6f}, Δy={avg_delta_y:.6f}")
         else:
             # If no feet are in contact, update odometry based on velocity commands
-            delta_x = self.linear_velocity_x * dt
-            delta_y = self.linear_velocity_y * dt
+            delta_x = 0.0 if self.use_measured_joints else self.linear_velocity_x * dt
+            delta_y = 0.0 if self.use_measured_joints else self.linear_velocity_y * dt
 
             # Add displacements to queues
             self.delta_x_queue.append(delta_x)
@@ -382,8 +426,11 @@ class DogOdometry(Node):
         )
 
         # Update twist.twist based on velocity commands
-        odom.twist.twist.linear.x = self.linear_velocity_x
-        odom.twist.twist.linear.y = self.linear_velocity_y
+        if self.use_measured_joints:
+            odom.twist.twist.linear.x, odom.twist.twist.linear.y = self.measured_velocity
+        else:
+            odom.twist.twist.linear.x = self.linear_velocity_x
+            odom.twist.twist.linear.y = self.linear_velocity_y
         odom.twist.twist.angular.z = self.imu_angular_velocity  # Set angular velocity from IMU
 
         self.odom_pub.publish(odom)
@@ -453,20 +500,27 @@ class DogOdometry(Node):
             self.get_logger().info(f"Position Updated: x={self.x:.6f} m, y={self.y:.6f} m, theta={self.theta:.6f} rad")
 
 def main(args=None):
-    rclpy.init(args=args)
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
+    node = DogOdometry()
+    executor = SingleThreadedExecutor()
+    executor.add_node(node)
+    stopping = False
+
+    def stop(_signum, _frame):
+        nonlocal stopping
+        stopping = True
+
+    # Finish the in-flight sensor callback before destroying its ROS entities.
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
     try:
-        node = DogOdometry()
-    except Exception as e:
-        print(f"Exception during node initialization: {e}")
-        rclpy.shutdown()
-        return
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+        while not stopping and rclpy.ok():
+            executor.spin_once(timeout_sec=0.1)
     finally:
+        executor.shutdown()
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
+
 
 if __name__ == '__main__':
     main()

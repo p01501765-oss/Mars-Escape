@@ -26,7 +26,7 @@ class TrotGaitController(GaitController):
 
         z_error_constant = 0.02  # This constant determines how fast we move
                                  # toward the goal in the z direction
-        z_leg_lift = 0.14  
+        z_leg_lift = node.declare_parameter('trot_step_height', 0.14).value
 
         super().__init__(stance_time, swing_time, time_step, contact_phases, default_stance)
         
@@ -133,6 +133,7 @@ class TrotGaitController(GaitController):
             state.ticks += 1
             return new_foot_locations
         else:
+            state.ticks = 0
             temp = self.default_stance.copy()
             temp[2] = [command.robot_height] * 4
 

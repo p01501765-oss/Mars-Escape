@@ -7,16 +7,6 @@ endif()
 
 # find dependencies# find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(nav2_map_server REQUIRED)
-find_package(nav2_amcl REQUIRED)
-find_package(nav2_controller REQUIRED)
-find_package(nav2_planner REQUIRED)
-find_package(nav2_bt_navigator REQUIRED)
-find_package(nav2_lifecycle_manager REQUIRED)
-find_package(nav2_costmap_2d REQUIRED)
-find_package(nav2_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)

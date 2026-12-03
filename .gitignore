@@ -19,3 +19,7 @@ __pycache__/
 # ROS frame graph generated files
 frames_*.gv
 frames_*.pdf
+
+# Local backups
+backup/
+*.backup

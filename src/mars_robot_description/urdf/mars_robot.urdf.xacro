@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+
+<robot name="mars_escape"
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Go2 model arguments -->
+    <xacro:arg name="robot_name" default="go2"/>
+    <xacro:arg name="enable_arm_control" default="false"/>
+
+    <!-- Include original Go2 model -->
+    <xacro:include
+        filename="$(find quadx_description)/xacro/robot.xacro"/>
+
+    <!-- Include Mars robotic arm -->
+    <xacro:include
+        filename="$(find mars_arm_description)/urdf/mars_arm.urdf.xacro"/>
+
+    <!-- Mounting joint: Go2 trunk to arm base -->
+    <joint name="mars_arm_mount_joint" type="fixed">
+
+        <parent link="trunk"/>
+        <child link="mars_arm_base_link"/>
+
+        <!-- The centered plate clears the measured Go2 deck and trunk collider. -->
+        <origin xyz="-0.04 0 0.0575"
+                rpy="0 0 0"/>
+
+    </joint>
+
+</robot>

@@ -26,8 +26,24 @@ class RobotVelocityHandler(Node):
 
         # Timer variable for motion tracking
         self.motion_start_time = None
+        self.last_command = None
+        self.timeout = self.declare_parameter('cmd_vel_timeout', 0.0).value
+        if self.timeout > 0:
+            self.create_timer(self.timeout / 4, self.stop_on_timeout)
+
+    def stop_on_timeout(self):
+        if self.last_command is None:
+            return
+        elapsed = (self.get_clock().now() - self.last_command).nanoseconds / 1e9
+        if elapsed >= self.timeout or elapsed < 0:
+            self.robot_velocity_callback(Twist())
+            self.last_command = None
 
     def robot_velocity_callback(self, msg: Twist):
+        if not all(math.isfinite(v) for v in (msg.linear.x, msg.linear.y, msg.linear.z,
+                                               msg.angular.x, msg.angular.y, msg.angular.z)):
+            return
+        self.last_command = self.get_clock().now()
         # Check if there's any non-zero velocity
         has_velocity = (msg.linear.x != 0 or msg.linear.y != 0 or 
                         msg.linear.z != 0 or 
@@ -106,10 +122,10 @@ def main(args=None):
     node = RobotVelocityHandler()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     node.destroy_node()
-    rclpy.shutdown()
+    rclpy.try_shutdown()
 
 if __name__ == '__main__':
     main()

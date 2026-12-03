@@ -1,0 +1,53 @@
+- ros_topic_name: /clock
+  gz_topic_name: /world/default/clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /imu/data
+  gz_topic_name: /imu/data
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: gz.msgs.IMU
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /scan
+  gz_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /color/image_raw
+  gz_topic_name: /color/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /color/camera_info
+  gz_topic_name: /color/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /gazebo/foot_contacts/rf
+  gz_topic_name: /world/default/model/mars_escape/link/rf_lower_leg_link/sensor/rf_foot_contact/contact
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /gazebo/foot_contacts/lf
+  gz_topic_name: /world/default/model/mars_escape/link/lf_lower_leg_link/sensor/lf_foot_contact/contact
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /gazebo/foot_contacts/rh
+  gz_topic_name: /world/default/model/mars_escape/link/rh_lower_leg_link/sensor/rh_foot_contact/contact
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /gazebo/foot_contacts/lh
+  gz_topic_name: /world/default/model/mars_escape/link/lh_lower_leg_link/sensor/lh_foot_contact/contact
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS
