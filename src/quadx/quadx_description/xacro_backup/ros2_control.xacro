@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<!--
+ros2_control configuration for QuadX (Go2) robot
+Based on Unitree reference implementation
+Uses position command interface with state feedback
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <ros2_control name="GazeboSystem" type="system">
+        <hardware>
+            <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+        </hardware>
+
+        <!-- Front Right Leg -->
+        <joint name="FR_hip_joint">
+            <command_interface name="position">
+                <param name="min">-1.0472</param>
+                <param name="max">1.0472</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="FR_thigh_joint">
+            <command_interface name="position">
+                <param name="min">-1.5708</param>
+                <param name="max">3.4907</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="FR_calf_joint">
+            <command_interface name="position">
+                <param name="min">-2.7227</param>
+                <param name="max">-0.83776</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+
+        <!-- Front Left Leg -->
+        <joint name="FL_hip_joint">
+            <command_interface name="position">
+                <param name="min">-1.0472</param>
+                <param name="max">1.0472</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="FL_thigh_joint">
+            <command_interface name="position">
+                <param name="min">-1.5708</param>
+                <param name="max">3.4907</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="FL_calf_joint">
+            <command_interface name="position">
+                <param name="min">-2.7227</param>
+                <param name="max">-0.83776</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+
+        <!-- Rear Right Leg -->
+        <joint name="RR_hip_joint">
+            <command_interface name="position">
+                <param name="min">-1.0472</param>
+                <param name="max">1.0472</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="RR_thigh_joint">
+            <command_interface name="position">
+                <param name="min">-1.5708</param>
+                <param name="max">3.4907</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="RR_calf_joint">
+            <command_interface name="position">
+                <param name="min">-2.7227</param>
+                <param name="max">-0.83776</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+
+        <!-- Rear Left Leg -->
+        <joint name="RL_hip_joint">
+            <command_interface name="position">
+                <param name="min">-1.0472</param>
+                <param name="max">1.0472</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="RL_thigh_joint">
+            <command_interface name="position">
+                <param name="min">-1.5708</param>
+                <param name="max">3.4907</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+        <joint name="RL_calf_joint">
+            <command_interface name="position">
+                <param name="min">-2.7227</param>
+                <param name="max">-0.83776</param>
+            </command_interface>
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+
+    </ros2_control>
+
+</robot>

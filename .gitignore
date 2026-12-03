@@ -1,7 +1,21 @@
+
+# ROS 2 build artifacts
 build/
 install/
 log/
+
+# Python cache
 __pycache__/
+**/__pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.py[cod]
+
+# IDE settings
+.vscode/
+.idea/
+
+# ROS frame graph generated files
 frames_*.gv
 frames_*.pdf

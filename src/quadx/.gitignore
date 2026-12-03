@@ -1,0 +1,8 @@
+# ros2 created files 
+build
+install 
+log 
+
+# refereces used to build 
+quadx_reference
+go2_ros2_sim
