@@ -10,7 +10,8 @@
 - 同一会话中运行标准圆柱抓取，结果见下方验收日志。
 - 先前 GUI 演示已实测圆柱离地 80 mm 并保持 2 秒，画面已保存。本次回归使用无界面入口。
 
-[本次完整动作结果](evidence/arm_acceptance.log)  
+[本次完整动作结果](evidence/arm_acceptance.log)
+
 [先前 GUI 抬升画面](evidence/sample-held.png)
 
 ## 当前功能边界

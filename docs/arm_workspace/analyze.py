@@ -318,7 +318,7 @@ def main():
     }
     (args.output / 'summary.json').write_text(json.dumps(stats, indent=2) + '\n')
     with (args.output / 'ground_candidates.csv').open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(['pad_x_m', 'pad_y_m', 'pad_z_m', *ARM, 'min_arm_floor_m', 'sampled_neutral_path'])
         paths = set(path_indices)
         writer.writerows([*pt, *ang, height, idx in paths] for idx, (pt, ang, height)
