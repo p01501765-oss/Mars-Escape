@@ -1,0 +1,158 @@
+{
+  "workspace_sample_count": 32768,
+  "workspace_clear_count": 4491,
+  "workspace_model_interference": {
+    "go2": 17619,
+    "arm": 27209,
+    "ground_margin": 5906
+  },
+  "unfiltered": {
+    "min_xyz_m": [
+      -0.5510586701674709,
+      -0.5949677097811605,
+      -0.15306183506526233
+    ],
+    "max_xyz_m": [
+      0.5534761903480676,
+      0.5955471985885351,
+      1.0168611534615593
+    ],
+    "max_horizontal_radius_m": 0.6309031450836818
+  },
+  "clear": {
+    "min_xyz_m": [
+      -0.5510586701674709,
+      -0.5949677097811605,
+      0.020783902222883885
+    ],
+    "max_xyz_m": [
+      0.5534761903480676,
+      0.5955471985885351,
+      0.8859742395572612
+    ],
+    "max_horizontal_radius_m": 0.6309031450836818
+  },
+  "near_ground_trials": 9713,
+  "near_ground_flags": {
+    "go2": 8592,
+    "arm": 5776,
+    "ground_margin": 1773
+  },
+  "near_ground_clear_open": 356,
+  "near_ground_clear_open_close": 356,
+  "near_ground_clear_open_close_range": {
+    "min_xyz_m": [
+      0.02529315446677276,
+      -0.3121445592303477,
+      0.016621833178344328
+    ],
+    "max_xyz_m": [
+      0.3241652332222016,
+      0.31728304910041477,
+      0.049994045154818714
+    ],
+    "max_horizontal_radius_m": 0.35960665763179056
+  },
+  "straight_path_clear_count": 20,
+  "straight_path_clear_range": {
+    "min_xyz_m": [
+      0.24872995817474064,
+      -0.10358238745848136,
+      0.03523238381568253
+    ],
+    "max_xyz_m": [
+      0.3241652332222016,
+      0.10853018482304833,
+      0.04991710607972752
+    ],
+    "max_horizontal_radius_m": 0.33990643752860406
+  },
+  "near_floor_touch_count": 7,
+  "near_floor_touch_example": {
+    "joint_rad": [
+      -0.344215464233829,
+      0.2809150080348733,
+      1.0711421728134154,
+      0.04959268354127655
+    ],
+    "pad_xyz_m": [
+      0.22935045466185439,
+      -0.09655861856471741,
+      0.013043609381695714
+    ],
+    "lowest_arm_collision_z_m": 2.4615726124110893e-15,
+    "lowest_link": "finger_link_2",
+    "approach_below_horizontal_deg": 80.30862158460627
+  },
+  "near_ground_link_pairs": {
+    "turret_link / upper_arm_link": 5776,
+    "trunk / forearm_link": 5187,
+    "trunk / wrist_link": 3498,
+    "rf_upper_leg_link / forearm_link": 1328,
+    "lf_upper_leg_link / forearm_link": 1322,
+    "rf_hip_link / forearm_link": 1269,
+    "lf_hip_link / forearm_link": 1253,
+    "trunk / upper_arm_link": 1174,
+    "rf_lower_leg_link / gripper_base": 533,
+    "lf_lower_leg_link / gripper_base": 529
+  },
+  "recommended_examples": {
+    "right": {
+      "pad_xyz_m": [
+        0.2844197327741672,
+        -0.0866904613824364,
+        0.04538716298142896
+      ],
+      "joint_rad": [
+        -0.26111609972602995,
+        0.20495499670505524,
+        0.9182729959487914,
+        0.2899270595130139
+      ],
+      "approach_below_horizontal_deg": 80.9678202867508,
+      "lowest_arm_collision_through_closure_m": 0.03250553289179171,
+      "sampled_path_bounds": {
+        "min_xyz_m": [
+          0.2702061395101271,
+          -0.10358238745848136,
+          0.03523238381568253
+        ],
+        "max_xyz_m": [
+          0.3241652332222016,
+          -0.08528705004712543,
+          0.04991710607972752
+        ],
+        "max_horizontal_radius_m": 0.33990643752860406
+      }
+    },
+    "left": {
+      "pad_xyz_m": [
+        0.2857552041016271,
+        0.08371116321498706,
+        0.04220421397419913
+      ],
+      "joint_rad": [
+        0.2515331514682461,
+        0.28222382068634033,
+        0.7006306886672974,
+        0.5691260849971446
+      ],
+      "approach_below_horizontal_deg": 88.92193794250488,
+      "lowest_arm_collision_through_closure_m": 0.03136468164412043,
+      "sampled_path_bounds": {
+        "min_xyz_m": [
+          0.24872995817474064,
+          0.0769898160838986,
+          0.03635377782326066
+        ],
+        "max_xyz_m": [
+          0.30235340090540314,
+          0.10853018482304833,
+          0.04945535078887066
+        ],
+        "max_horizontal_radius_m": 0.32124193383926153
+      }
+    }
+  },
+  "neutral_geometry_clear": true
+}

@@ -36,3 +36,5 @@
         - elbow_joint
         - wrist_joint
         - finger_joint_1
+        - finger_joint_2
+        - finger_joint_3

@@ -65,18 +65,44 @@ def simulation_actions():
     ).toxml()
     with (mars / 'config' / 'mars_robot_control.yaml').open() as config:
         control = yaml.safe_load(config)['/**']
-    arm_joints = control['arm_controller']['ros__parameters']['joints']
+    controller_joints = control['arm_controller']['ros__parameters']['joints']
     controller_types = control['controller_manager']['ros__parameters']
     controller_names = ('joint_state_broadcaster', 'joint_group_controller', 'arm_controller')
     partition = {'GZ_PARTITION': f'mars_escape_{uuid4().hex}'}
     model = ElementTree.fromstring(description)
-    arm_limits = [model.find(f"./joint[@name='{joint}']/limit") for joint in arm_joints]
+    joint_tags = [model.find(f"./joint[@name='{name}']") for name in controller_joints]
+    arm_joints = [joint.get('name') for joint in joint_tags if joint.find('mimic') is None]
+    arm_limits = [joint.find('limit') for joint in joint_tags if joint.find('mimic') is None]
+    primary = arm_joints.index('finger_joint_1')
+    command_indices = []
+    follower_limits = []
+    for joint in joint_tags:
+        mimic = joint.find('mimic')
+        if mimic is None:
+            command_indices.append(arm_joints.index(joint.get('name')))
+            continue
+        if (mimic.get('joint') != arm_joints[primary]
+                or float(mimic.get('multiplier', '1')) != 1
+                or float(mimic.get('offset', '0')) != 0):
+            raise ValueError(f'{joint.get("name")} must follow finger_joint_1 at 1:1')
+        command_indices.append(primary)
+        follower_limits.append(joint.find('limit'))
+
+    lower = [float(limit.attrib['lower']) for limit in arm_limits]
+    upper = [float(limit.attrib['upper']) for limit in arm_limits]
+    # Keep the simulated velocity servos away from the exact mechanical open stop.
+    lower[primary] = max(0.005, lower[primary], *(float(limit.get('lower')) for limit in follower_limits))
+    upper[primary] = min(upper[primary], *(float(limit.get('upper')) for limit in follower_limits))
+    if lower[primary] >= upper[primary]:
+        raise ValueError('The three fingers have no common command range')
+
     sim_time = {'use_sim_time': ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool)}
     arm_guard = Node(
         package='mars_robot_description', executable='arm_command_guard.py',
         parameters=[sim_time, {
-            'lower_limits': [float(limit.attrib['lower']) for limit in arm_limits],
-            'upper_limits': [float(limit.attrib['upper']) for limit in arm_limits],
+            'lower_limits': lower,
+            'upper_limits': upper,
+            'command_indices': command_indices,
         }], output='screen',
     )
     server = ExecuteProcess(

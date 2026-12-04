@@ -163,21 +163,43 @@
 
                 <joint name="finger_joint_1">
                     <command_interface name="position"/>
-                    <state_interface name="position"/>
+                    <state_interface name="position">
+                        <xacro:if value="${guard_arm}">
+                            <param name="initial_value">0.005</param>
+                        </xacro:if>
+                    </state_interface>
                     <state_interface name="velocity"/>
                     <state_interface name="effort"/>
                 </joint>
 
                 <joint name="finger_joint_2">
-                    <param name="mimic">finger_joint_1</param>
-                    <param name="multiplier">1.0</param>
-                    <state_interface name="position"/>
+                    <xacro:if value="${guard_arm}">
+                        <command_interface name="position"/>
+                    </xacro:if>
+                    <xacro:unless value="${guard_arm}">
+                        <param name="mimic">finger_joint_1</param>
+                        <param name="multiplier">1.0</param>
+                    </xacro:unless>
+                    <state_interface name="position">
+                        <xacro:if value="${guard_arm}">
+                            <param name="initial_value">0.005</param>
+                        </xacro:if>
+                    </state_interface>
                 </joint>
 
                 <joint name="finger_joint_3">
-                    <param name="mimic">finger_joint_1</param>
-                    <param name="multiplier">1.0</param>
-                    <state_interface name="position"/>
+                    <xacro:if value="${guard_arm}">
+                        <command_interface name="position"/>
+                    </xacro:if>
+                    <xacro:unless value="${guard_arm}">
+                        <param name="mimic">finger_joint_1</param>
+                        <param name="multiplier">1.0</param>
+                    </xacro:unless>
+                    <state_interface name="position">
+                        <xacro:if value="${guard_arm}">
+                            <param name="initial_value">0.005</param>
+                        </xacro:if>
+                    </state_interface>
                 </joint>
             </xacro:if>
         </ros2_control>

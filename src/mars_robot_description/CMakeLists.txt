@@ -11,6 +11,8 @@ install(
 install(PROGRAMS
   scripts/foot_contacts.py
   scripts/arm_command_guard.py
+  scripts/arm_motion_test.py
+  scripts/sample_grasp.py
   scripts/start_controllers.py
   DESTINATION lib/${PROJECT_NAME}
 )

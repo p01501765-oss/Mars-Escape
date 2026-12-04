@@ -1,0 +1,31 @@
+2026-12-04 fresh Gazebo regression, ROS 2 Humble, Gazebo Sim 8.15.0
+joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster      active
+joint_group_controller  position_controllers/JointGroupPositionController  active
+arm_controller          position_controllers/JointGroupPositionController  active
+
+[INFO] [1796384987.732383363] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1796384988.743298389] [arm_motion_test]: Command order: base_joint, shoulder_joint, elbow_joint, wrist_joint, finger_joint_1
+[INFO] [1796384988.744329798] [arm_motion_test]: A: verify neutral pose
+[INFO] [1796384989.109452875] [arm_motion_test]: A: verify neutral pose passed
+[INFO] [1796384989.110224361] [arm_motion_test]: B: yaw J1 left
+[INFO] [1796384992.654890919] [arm_motion_test]: B: yaw J1 left passed
+[INFO] [1796384992.655259963] [arm_motion_test]: C: lift at J2
+[INFO] [1796384996.085460486] [arm_motion_test]: C: lift at J2 passed
+[INFO] [1796384996.086056584] [arm_motion_test]: D: lift at J3
+[INFO] [1796384999.462785190] [arm_motion_test]: D: lift at J3 passed
+[INFO] [1796384999.463279885] [arm_motion_test]: E: lift at J4
+[INFO] [1796385002.724276561] [arm_motion_test]: E: lift at J4 passed
+[INFO] [1796385002.724892954] [arm_motion_test]: F: close fingers slowly
+[INFO] [1796385004.722600379] [arm_motion_test]: F: close fingers slowly passed
+[INFO] [1796385004.723904609] [arm_motion_test]: G: open fingers slowly
+[INFO] [1796385006.730374079] [arm_motion_test]: G: open fingers slowly passed
+[INFO] [1796385006.731094418] [arm_motion_test]: H: verify return to neutral
+[INFO] [1796385007.090992645] [arm_motion_test]: H: verify return to neutral passed
+[INFO] [1796385008.187134383] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1796385010.545528635] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1796385010.545891767] [ros_gz_sim]: OK creation of entity.
+[INFO] [1796385011.548922959] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1796385074.656100993] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1796385089.501367162] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1796385107.520775741] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+Shutdown 0

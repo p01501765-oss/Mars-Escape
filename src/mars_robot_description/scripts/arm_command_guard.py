@@ -13,6 +13,11 @@ class ArmCommandGuard(Node):
         lower = self.declare_parameter('lower_limits', [0.0]).value
         upper = self.declare_parameter('upper_limits', [0.0]).value
         self.limits = list(zip(lower, upper))
+        self.command_indices = self.declare_parameter(
+            'command_indices', list(range(len(self.limits)))
+        ).value
+        if not self.command_indices or any(not 0 <= i < len(self.limits) for i in self.command_indices):
+            raise ValueError('command_indices must map controller entries to valid public inputs')
         self.publisher = self.create_publisher(Float64MultiArray, 'arm_controller/limited_commands', 10)
         self.create_subscription(Float64MultiArray, 'arm_controller/commands', self.on_command, 10)
 
@@ -25,7 +30,10 @@ class ArmCommandGuard(Node):
             return
         positions = [min(max(value, lower), upper)
                      for value, (lower, upper) in zip(message.data, self.limits)]
-        self.publisher.publish(Float64MultiArray(data=positions))
+        # The entire grip reaches the controller atomically, even if one finger stalls on contact.
+        self.publisher.publish(Float64MultiArray(
+            data=[positions[index] for index in self.command_indices]
+        ))
 
 
 def main():

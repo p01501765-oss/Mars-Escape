@@ -1,0 +1,22 @@
+{
+  "heights_m": [
+    0.24950066183285366,
+    0.24950256540555218,
+    0.24950484959473015
+  ],
+  "base_height_m": 0.24950256540555218,
+  "leg_joints_rad": {
+    "lf_hip_joint": 0.17693905038494523,
+    "lf_lower_leg_joint": -1.8826205417397164,
+    "lf_upper_leg_joint": 0.8614802850940627,
+    "lh_hip_joint": 0.17302158662522604,
+    "lh_lower_leg_joint": -1.8872556766967783,
+    "lh_upper_leg_joint": 0.9436278382959401,
+    "rf_hip_joint": -0.17790959469302323,
+    "rf_lower_leg_joint": -1.8826205417400006,
+    "rf_upper_leg_joint": 0.8614802850941765,
+    "rh_hip_joint": -0.17399373998347875,
+    "rh_lower_leg_joint": -1.8872556766962583,
+    "rh_upper_leg_joint": 0.9436278382960727
+  }
+}
