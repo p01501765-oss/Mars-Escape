@@ -1,0 +1,10 @@
+[WARN] [1796827018.139863861] [arm_motion_test]: Failed getting a result from calling /controller_manager/list_controllers in 3.0. (Attempt 1 of 3.)
+[INFO] [1796827020.783844068] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1796827020.784003235] [ros_gz_sim]: OK creation of entity.
+[INFO] [1796827021.701747683] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1796827075.854605941] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1796827089.094716661] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1796827104.108147189] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1796827104.108604271] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1796827117.739331032] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1796827188.195860090] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m

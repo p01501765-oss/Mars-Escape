@@ -1,0 +1,3 @@
+[INFO] [1796962234.284455937] [mars_stair_demo]: Selected TROT gait for stair traversal
+Stair test failed: Robot left safe corridor or tipped: (-0.3175611500361709, -0.20251464357596366, 0.22872204885628575, 1.2580806440422692, -0.02009256676206659)
+[ros2run]: Process exited with failure 1

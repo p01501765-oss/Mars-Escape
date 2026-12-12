@@ -3,9 +3,9 @@ project(mars_arm_description)
 
 find_package(ament_cmake REQUIRED)
 
-# 安装模型、启动文件和 RViz 配置
+# 安装仓库中实际提供的模型和启动文件
 install(
-  DIRECTORY urdf launch rviz meshes
+  DIRECTORY urdf launch
   DESTINATION share/${PROJECT_NAME}
 )
 

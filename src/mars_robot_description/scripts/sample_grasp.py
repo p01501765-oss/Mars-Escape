@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lift the reference cylinder in the stationary Mars V4.1 Gazebo scene."""
+"""Pick and place the reference cylinder in the stationary Mars V4.1 Gazebo scene."""
 
 import argparse
 import math
@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, sleep
 from xml.etree import ElementTree
 
 import numpy as np
@@ -27,6 +27,12 @@ GRIP_HEIGHT = 0.043
 LIFT_HEIGHT = 0.080
 NOMINAL = np.array([1.03436369, 0.20915823, 0.98962083, 0.36959677])
 JOINTS = tuple(name for name in arm.AXES if name != arm.FINGER)
+COURSE_BALL_RADIUS = .015
+COURSE_TOOL_PITCH = 1.55
+COURSE_BALL_GRIP = .15
+ME332_GOAL = np.array([-6., -6.])
+ME332_GOAL_RADIUS = .40
+ME332_GOAL_SURFACE_Z = .021
 
 CYLINDER = '''<sdf version="1.9"><model name="mars_grasp_sample">
   <link name="cylinder">
@@ -43,10 +49,16 @@ CYLINDER = '''<sdf version="1.9"><model name="mars_grasp_sample">
 
 
 def snapshot():
-    return subprocess.check_output(
-        ['gz', 'topic', '-e', '-t', '/world/default/pose/info', '-n', '1'],
-        text=True, timeout=8, stderr=subprocess.STDOUT,
-    )
+    for attempt in range(3):
+        try:
+            return subprocess.check_output(
+                ['gz', 'topic', '-e', '-t', '/world/default/pose/info', '-n', '1'],
+                text=True, timeout=8, stderr=subprocess.STDOUT,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            if attempt == 2:
+                raise
+            sleep(.2)
 
 
 def entity_pose(message, name):
@@ -94,6 +106,8 @@ class SampleGrasp(arm.ArmMotionTest):
     def __init__(self):
         super().__init__(arm.configured_joint_order())
         self.last = np.zeros(4)
+        self.unloaded_tolerance = .0025
+        self.loaded_tolerance = .004
 
     def wait(self, duration):
         deadline = monotonic() + duration
@@ -102,12 +116,12 @@ class SampleGrasp(arm.ArmMotionTest):
 
     def move_checked(self, goal, finger, gripping=False):
         delta = max(abs(goal - self.last))
-        for q in np.linspace(self.last, goal, max(2, math.ceil(delta / .018) + 1))[1:]:
+        for q in np.linspace(self.last, goal, max(2, math.ceil(delta / .025) + 1))[1:]:
             self.check_command_path()
             target = dict(zip(JOINTS, q))
             target[arm.FINGER] = finger
             # Get a new sample after Gazebo queries, which run in wall time.
-            self.wait(.06)
+            self.wait(.05)
             count = self.feedback_count
             if monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT:
                 raise RuntimeError('/joint_states is stale before grasp command')
@@ -116,7 +130,7 @@ class SampleGrasp(arm.ArmMotionTest):
                 arm_target = {name: target[name] for name in JOINTS}
                 self.wait_loaded(arm_target, count)
             else:
-                self.wait_target(target, count, .13, tolerance=.0025)
+                self.wait_target(target, count, .13, tolerance=self.unloaded_tolerance)
         self.last = np.array(goal)
 
     def wait_loaded(self, arm_target, previous_count):
@@ -128,12 +142,12 @@ class SampleGrasp(arm.ArmMotionTest):
             rclpy.spin_once(self, timeout_sec=.04)
             if monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT:
                 raise RuntimeError('/joint_states stopped during loaded motion')
-            errors = self.feedback_errors(arm_target, .004)
+            errors = self.feedback_errors(arm_target, self.loaded_tolerance)
             fingers = [self.feedback.get(name, math.nan) for name in (arm.FINGER, *arm.FOLLOWERS)]
             if self.feedback_count > previous_count and not errors and all(map(math.isfinite, fingers)):
                 if settled is None:
                     settled = self.feedback_at
-                if self.feedback_at - settled >= .15:
+                if self.feedback_at - settled >= .10:
                     return
             else:
                 settled = None
@@ -142,11 +156,146 @@ class SampleGrasp(arm.ArmMotionTest):
     def target_world(self, point, pitch, finger, gripping=False):
         base, world_from_base = entity_pose(snapshot(), 'mars_escape')
         goal = solve(world_from_base.T @ (point - base), pitch)
-        if max(abs(goal - self.last)) > .25:
+        # The maze arrival may be several centimetres from the nominal origin.
+        # Interpolate that correction while still rejecting gross pose errors.
+        if max(abs(goal - self.last)) > .45:
             raise RuntimeError('Unexpected pose correction; check Go2 stance and restart the test')
         self.move_checked(goal, finger, gripping)
 
-    def run(self):
+    def pick_course_ball(self, color, surface_z=0.):
+        from target_detection import TargetDetector, point_on_sample_plane
+
+        self.prepare(dict.fromkeys(self.names, 0.))
+        self.unloaded_tolerance = .010
+        self.loaded_tolerance = .010
+        camera = TargetDetector(color)
+        try:
+            deadline = monotonic() + 10.
+            while camera.result is None and monotonic() < deadline:
+                rclpy.spin_once(camera, timeout_sec=.2)
+            if camera.result is None:
+                raise RuntimeError(f'Entrance camera did not detect a {color} ball')
+            pixel = camera.result
+        finally:
+            camera.destroy_node()
+        scene = snapshot()
+        base, rotation = entity_pose(scene, 'mars_escape')
+        ball_z = surface_z + COURSE_BALL_RADIUS
+        local = np.array(point_on_sample_plane(*pixel, base[2], ball_z, -.40))
+        point = base + rotation @ local
+        point[2] = ball_z
+        name = f'me332_stair_marker_{color}'
+        initial, _ = entity_pose(scene, name)
+        if np.linalg.norm(initial[:2] - point[:2]) > .020 or abs(initial[2] - ball_z) > .010:
+            raise RuntimeError(f'Camera projection does not match the selected ball: {point}')
+
+        pitch = COURSE_TOOL_PITCH
+        hover = point.copy()
+        hover[2] += .075
+        try:
+            goal = solve(rotation.T @ (hover - base), pitch)
+            solve(rotation.T @ (point - base), pitch)
+        except ValueError as error:
+            raise RuntimeError('Ball is outside of the tool workspace from this stance') from error
+        self.get_logger().info(f'Vision target {color}: {point.round(3).tolist()}')
+        # Raise and shorten the arm before rotating near the maze wall.
+        self.move_checked(np.array([0., -1.0, -.25, .15]), OPEN)
+        self.move_checked(np.array([goal[0], -1.0, -.25, .15]), OPEN)
+        self.get_logger().info('Arm turned above the base; bending elbow before lowering')
+        self.move_checked(np.array([goal[0], -1.0, 1.50, .20]), OPEN)
+        self.move_checked(goal, OPEN)
+        self.get_logger().info('Hover reached; lowering toward the detected ball')
+        for z in np.linspace(hover[2], point[2], 14)[1:]:
+            self.target_world(np.array([*point[:2], z]), pitch, OPEN)
+        # Near the floor the finger contacts can deflect the first lift command.
+        self.loaded_tolerance = .020
+        for finger in np.linspace(.025, COURSE_BALL_GRIP, 7):
+            self.move_checked(self.last, finger, True)
+        for height in np.linspace(.005, .065, 13):
+            if height >= .025:
+                self.loaded_tolerance = .010
+            self.target_world(point + [0., 0., height], pitch, COURSE_BALL_GRIP, True)
+        self.wait(2.)
+        raised, _ = entity_pose(snapshot(), name)
+        lift = raised[2] - initial[2]
+        if lift < .04:
+            raise RuntimeError(f'Physical lift not confirmed: {color} moved up {lift:.3f} m')
+        self.get_logger().info(f'PHYSICAL PICK PASS: {color} lifted {lift:.3f} m after 2 s')
+
+    def place_course_ball_at_goal(self, color, *, resume=True, move_across_goal=False):
+        name = f'me332_stair_marker_{color}'
+        scene = snapshot()
+        base, rotation = entity_pose(scene, 'mars_escape')
+        if (np.linalg.norm(base[:2] - ME332_GOAL) > .25 or not .21 < base[2] < .34
+                or rotation[0, 0] > -.95 or rotation[2, 2] < .98):
+            raise RuntimeError('Placement needs a level robot facing west near the ME332 goal')
+        held, _ = entity_pose(scene, name)
+        wrist, wrist_rotation = entity_pose(scene, 'wrist_link')
+        pad = base + rotation @ (wrist + wrist_rotation[:, 0] * WRIST_TO_PAD)
+        if held[2] < .045 or np.linalg.norm(held - pad) > .035:
+            raise RuntimeError(f'{color} ball is not held at the gripper: ball {held}, pad {pad}')
+
+        if resume:
+            self.wait(.6)
+            if any(name not in self.feedback for name in self.names):
+                raise RuntimeError('Missing arm joint feedback before placement')
+            measured = {name: self.feedback[name] for name in self.names}
+            self.prepare(measured)
+            self.last = np.array([self.feedback[joint] for joint in JOINTS])
+        self.unloaded_tolerance = .010
+        # Release is verified by the ball pose, with a little allowance for
+        # contact and joint deflection during the slow downward motion.
+        self.loaded_tolerance = .020
+        # If the arm is already over the goal area, lower directly. This avoids
+        # an unnecessary horizontal move while carrying a round sample.
+        target = (held.copy() if not move_across_goal and np.linalg.norm(held[:2] - ME332_GOAL) <= .36
+                  else base + rotation @ [.17, -.24, 0.])
+        settled_z = ME332_GOAL_SURFACE_Z + COURSE_BALL_RADIUS
+        target[2] = settled_z + .004
+        if np.linalg.norm(target[:2] - ME332_GOAL) > ME332_GOAL_RADIUS - .035:
+            raise RuntimeError(f'Placement point is outside the ME332 goal region: {target}')
+        pitch = COURSE_TOOL_PITCH
+        # A sphere can ride above the nominal finger-pad center. Measure that
+        # offset while holding it and allow a short, bounded release to the floor.
+        tool_target = target - (held - pad)
+        tool_target[2] = max(ME332_GOAL_SURFACE_Z + .012, tool_target[2])
+        hover = np.array([*tool_target[:2], max(pad[2], .075)])
+        # Validate reach before moving a held sample.
+        solve(rotation.T @ (hover - base), pitch)
+        solve(rotation.T @ (tool_target - base), pitch)
+        self.get_logger().info(f'GOAL PLACE: lowering {color} ball toward {target.round(3).tolist()}')
+        if np.linalg.norm(hover - pad) > .005:
+            for point in np.linspace(pad, hover, 10)[1:]:
+                self.target_world(point, pitch, COURSE_BALL_GRIP, True)
+        for z in np.linspace(hover[2], tool_target[2], 15)[1:]:
+            self.target_world(np.array([*tool_target[:2], z]), pitch, COURSE_BALL_GRIP, True)
+            ball, _ = entity_pose(snapshot(), name)
+            if ball[2] <= settled_z + .006:
+                break
+        ball, _ = entity_pose(snapshot(), name)
+        if ball[2] > settled_z + .025 or np.linalg.norm(ball[:2] - target[:2]) > .035:
+            raise RuntimeError(f'Ball did not reach the goal marker before release: {ball}')
+        self.get_logger().info(f'GOAL RELEASE: ball bottom {(ball[2] - settled_z):.3f} m above marker')
+        for finger in np.linspace(COURSE_BALL_GRIP, OPEN, 7)[1:]:
+            self.move_checked(self.last, finger, True)
+        self.wait(.4)
+        released, _ = entity_pose(snapshot(), name)
+        scene = snapshot()
+        current_wrist, current_wrist_rotation = entity_pose(scene, 'wrist_link')
+        current_pad = base + rotation @ (current_wrist + current_wrist_rotation[:, 0] * WRIST_TO_PAD)
+        for z in np.linspace(current_pad[2], hover[2], 12)[1:]:
+            self.target_world(np.array([*tool_target[:2], z]), pitch, OPEN)
+        self.wait(2.)
+        final, _ = entity_pose(snapshot(), name)
+        drift = float(np.linalg.norm(final - released))
+        error = float(np.linalg.norm(final[:2] - target[:2]))
+        if abs(final[2] - settled_z) > .008 or drift > .015 or error > .035:
+            raise RuntimeError(f'Goal placement did not settle: {final}, drift {drift:.3f} m')
+        self.get_logger().info(
+            f'GOAL PLACE PASS: {color} at {final.round(3).tolist()}, '
+            f'placement error {error:.3f} m, post-release drift {drift:.3f} m')
+
+    def run(self, *, use_existing_sample=False):
         self.prepare(dict.fromkeys(self.names, 0.))
         model = ElementTree.fromstring(self.description)
         for name, expected in {
@@ -161,9 +310,14 @@ class SampleGrasp(arm.ArmMotionTest):
             if not np.allclose(values, expected):
                 raise RuntimeError(f'{name} differs from the screened V4.1 grasp geometry')
 
-        if f'name: "{SAMPLE}"' in snapshot():
-            raise RuntimeError('A sample already exists; use a fresh simulation for repeatable results')
-        spawn_sample()
+        exists = f'name: "{SAMPLE}"' in snapshot()
+        if use_existing_sample:
+            if not exists:
+                raise RuntimeError('Reference sample is missing from the Gazebo scene')
+        else:
+            if exists:
+                raise RuntimeError('A sample already exists; use a fresh simulation for repeatable results')
+            spawn_sample()
         self.wait(.6)
         initial, _ = entity_pose(snapshot(), SAMPLE)
         pitch = sum(NOMINAL[1:])
@@ -207,18 +361,80 @@ class SampleGrasp(arm.ArmMotionTest):
             f'(horizontal drift {offset:.3f} m)'
         )
 
+        self.get_logger().info('Lower the held sample to its original position')
+        for height in np.linspace(LIFT_HEIGHT, 0.0, 11)[1:]:
+            self.target_world(np.array([*initial[:2], GRIP_HEIGHT + height]), pitch, GRIP, True)
+            landed, _ = entity_pose(snapshot(), SAMPLE)
+            if landed[2] <= initial[2] + .004:
+                break
+        self.wait(.5)
+        landed, _ = entity_pose(snapshot(), SAMPLE)
+        if abs(landed[2] - initial[2]) > .012 or np.linalg.norm(landed[:2] - initial[:2]) > .018:
+            raise RuntimeError(f'Sample did not return to the ground target: initial {initial}, now {landed}')
+
+        self.get_logger().info('Open the gripper, verify placement, and retract')
+        for finger in np.linspace(GRIP, OPEN, 7)[1:]:
+            # Ground contact can move the fingers past an intermediate release target.
+            self.move_checked(self.last, finger, True)
+        self.wait(2.0)
+        finger_errors = self.feedback_errors(
+            {name: OPEN for name in (arm.FINGER, *arm.FOLLOWERS)}, .025
+        )
+        if finger_errors:
+            raise RuntimeError('Gripper did not open after release: ' + '; '.join(finger_errors))
+        placed, _ = entity_pose(snapshot(), SAMPLE)
+        place_error = float(np.linalg.norm(placed[:2] - initial[:2]))
+        height_error = float(abs(placed[2] - initial[2]))
+        if height_error > .012 or place_error > .018:
+            raise RuntimeError(
+                f'Sample moved after release: height error {height_error:.3f} m, '
+                f'horizontal error {place_error:.3f} m'
+            )
+        for z in np.linspace(GRIP_HEIGHT, .115, 10)[1:]:
+            self.target_world(np.array([*initial[:2], z]), pitch, OPEN)
+        self.move_checked(solve(hover, pitch), OPEN)
+        self.move_checked(np.array([NOMINAL[0], 0., 0., 0.]), OPEN)
+        self.move_checked(np.zeros(4), OPEN)
+        self.get_logger().info(
+            f'PASS: sample placed and arm retracted; height error {height_error:.3f} m, '
+            f'horizontal error {place_error:.3f} m'
+        )
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--confirm-clear', action='store_true', help='Confirm a clear, stationary Gazebo scene')
+    parser.add_argument('--use-existing-sample', action='store_true',
+                        help='Use the reference cylinder already present in Gazebo')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--course-color', choices=('red', 'green', 'blue'),
+                        help='Physically lift the selected bonus course ball')
+    mode.add_argument('--place-at-goal', choices=('red', 'green', 'blue'),
+                      help='Release the held bonus ball at the official goal')
+    parser.add_argument('--place-after-pick-at-goal', action='store_true',
+                        help='Run an isolated pick and release cycle at the goal')
+    parser.add_argument('--ball-surface-z', type=float, default=0.0,
+                        help='Known support height in meters for a course ball')
     args = parser.parse_args(rclpy.utilities.remove_ros_args()[1:])
     if not args.confirm_clear or not os.environ.get('GZ_PARTITION'):
         parser.error('Confirm the scene and set GZ_PARTITION from the simulation launch log')
+    if args.place_after_pick_at_goal and not args.course_color:
+        parser.error('--place-after-pick-at-goal requires --course-color')
+    if not 0. <= args.ball_surface_z <= .10 or (args.ball_surface_z and not args.course_color):
+        parser.error('--ball-surface-z requires a course-color and a support height of 0 to 0.10 m')
     node = None
     try:
         rclpy.init()
         node = SampleGrasp()
-        node.run()
+        if args.place_at_goal:
+            node.place_course_ball_at_goal(args.place_at_goal)
+        elif args.course_color:
+            node.pick_course_ball(args.course_color, args.ball_surface_z)
+            if args.place_after_pick_at_goal:
+                node.place_course_ball_at_goal(args.course_color, resume=False,
+                                              move_across_goal=args.ball_surface_z > 0)
+        else:
+            node.run(use_existing_sample=args.use_existing_sample)
         return 0
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         return 130

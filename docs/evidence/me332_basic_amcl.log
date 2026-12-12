@@ -1,0 +1,8 @@
+[INFO] [1797046467.321297920] [basic_navigator]: Nav2 is ready for use!
+[INFO] [1797046467.322340050] [basic_navigator]: Getting path...
+PLAN: 941 poses to (-6.00, -6.00)
+WAYPOINT 1/5: (0.0, -3.6)
+[INFO] [1797046467.373439203] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+[INFO] [1797046536.079576196] [basic_navigator]: Canceling current task.
+NAV FAIL: Waypoint 1 failed at [-0.08225382 -3.69921685  0.26999922]
+[ros2run]: Process exited with failure 1

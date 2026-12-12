@@ -1,0 +1,3 @@
+PLAN: 941 poses to (-6.00, -6.00)
+NAV FAIL: Navigation result TaskResult.FAILED, Gazebo position [-0.77656248 -4.02053348  0.26233332]
+[ros2run]: Process exited with failure 1

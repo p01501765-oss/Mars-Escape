@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 # Author: lnotspotl, abutalipovvv
 import rclpy
+import numpy as np
 from rclpy.node import Node
 from std_msgs.msg import Float64MultiArray
+from std_srvs.srv import SetBool
+from geometry_msgs.msg import Twist
 from InverseKinematics import robot_IK
 from RobotController import RobotController
+from RobotController.StairGait import StairGait
+from RoboticsUtilities.Transformations import rotxyz
+from quadx_msgs.msg import RobotFootContact
 
 USE_IMU = True
 RATE = 50  # Existing gait integration step is 0.02 s.
@@ -34,12 +40,134 @@ class RobotControllerNode(Node):
         
         self.robot = RobotController.Robot(self, body, legs, USE_IMU, self.robot_id)
         self.inverseKinematics = robot_IK.InverseKinematics(body, legs)
+        self.stair_gait = None
+        self.stair_contacts = None
+        self.stair_geometric_contacts = None
+        self.stair_measured_x = None
+        self.stair_measured_y = None
+        self.stair_measured_z = None
+        self.stair_fault_reported = False
+        self.stair_pose_at = None
+        self.stair_velocity_at = None
+        self.stair_forward = False
+        self.stair_me332 = self.declare_parameter('stair_me332', False).value
+        self.stair_support_recovery = self.declare_parameter('stair_support_recovery', False).value
+        self.stair_clearance = None
+        self.stair_support_extension = np.zeros(4)
+        self.stair_support_loss_at = None
+        static_on_start = self.declare_parameter('stair_static_gait', False).value
+        if static_on_start:
+            start_x = self.declare_parameter('stair_start_x', -1.2).value
+            start_y = self.declare_parameter('stair_start_y', 0.0).value
+            if self.stair_me332:
+                start_x, start_y = -1.35 - start_x, -3.76 - start_y
+            edges = (0., .32, .64, 1.46, 1.78, 2.10) if self.stair_me332 else None
+            self.stair_gait = StairGait(self.robot.default_stance, start_x, start_y, edges)
+            self.stair_gait.limit_descent_reach = self.stair_support_recovery and self.stair_me332
+        if static_on_start or self.stair_me332:
+            self.create_subscription(RobotFootContact, 'stair_measured_contacts', self.on_stair_contact, 10)
+            self.create_subscription(Twist, '/stair/base_pose', self.on_stair_pose, 10)
+            if self.stair_me332:
+                self.create_subscription(RobotFootContact, '/stair/geometric_contacts',
+                                         self.on_stair_geometric_contacts, 10)
+                self.create_subscription(Twist, '/stair/cmd_vel', self.on_stair_velocity, 10)
+                if self.stair_support_recovery:
+                    self.create_subscription(Float64MultiArray, '/stair/foot_clearance',
+                                             self.on_stair_clearance, 10)
+                self.create_service(SetBool, '/stair/active', self.set_stair_control)
 
         
         self.joint_command_publisher = self.create_publisher(
             Float64MultiArray, "joint_group_controller/commands", 10
         )
         self.timer = self.create_timer(1.0 / RATE, self.control_loop)
+
+    def on_stair_contact(self, msg):
+        if len(msg.contacts) == 4:
+            self.stair_contacts = msg.contacts
+
+    def on_stair_pose(self, msg):
+        self.stair_pose_at = self.get_clock().now()
+        self.stair_measured_x = msg.linear.x
+        self.stair_measured_y = msg.linear.y
+        if self.stair_me332:
+            self.stair_measured_x = -1.35 - self.stair_measured_x
+            self.stair_measured_y = -3.76 - self.stair_measured_y
+        self.stair_measured_z = msg.linear.z
+
+    def on_stair_velocity(self, msg):
+        self.stair_velocity_at = self.get_clock().now()
+        self.stair_forward = msg.linear.x > 0
+
+    def on_stair_clearance(self, msg):
+        if len(msg.data) == 4 and np.isfinite(msg.data).all():
+            self.stair_clearance = (self.get_clock().now(), np.array(msg.data))
+
+    def update_stair_support(self, moving):
+        """Pause a descent swing while an intended support foot is airborne."""
+        gait = self.stair_gait
+        now = self.get_clock().now()
+        if (not self.stair_support_recovery or not self.stair_me332 or
+                self.stair_measured_x is None or not gait.near_descent(self.stair_measured_x)):
+            self.stair_support_extension[:] = 0.
+            self.stair_support_loss_at = None
+            return moving
+        if not moving or gait.fault:
+            return False
+        if self.stair_clearance is None or (now - self.stair_clearance[0]).nanoseconds > 600_000_000:
+            return False
+        _, clearance = self.stair_clearance
+        supports = [leg for leg in range(4) if leg != gait.next_leg]
+        self.stair_support_extension = np.clip(
+            self.stair_support_extension + np.where(clearance > .006, .005, 0.), 0., .095)
+        if gait.swing_leg is not None:
+            self.stair_support_extension[gait.swing_leg] = 0.
+        critical = gait.tick >= gait.shift_ticks and any(clearance[leg] > .023 for leg in supports)
+        if critical:
+            if self.stair_support_loss_at is None:
+                self.stair_support_loss_at = now
+                self.get_logger().info('STAIR SUPPORT: holding swing until stance feet reach the tread')
+            elif (now - self.stair_support_loss_at).nanoseconds > 3_000_000_000:
+                gaps = [round(float(value), 3) for value in clearance]
+                gait.fault = f'STAIR SUPPORT: could not restore stance contacts; clearances {gaps} m'
+            return False
+        self.stair_support_loss_at = None
+        return moving
+
+    def set_stair_control(self, request, response):
+        now = self.get_clock().now()
+        if self.stair_pose_at is None or (now - self.stair_pose_at).nanoseconds > 1_000_000_000:
+            response.message = 'Stair handoff requires fresh Gazebo pose'
+            return response
+        x, y, z = self.stair_measured_x, self.stair_measured_y, self.stair_measured_z
+        if request.data and self.stair_gait is None:
+            if not (-.68 <= x <= -.32 and abs(y) <= .14 and z < .34):
+                response.message = 'Robot must be stopped on the entrance floor'
+                return response
+            if np.linalg.norm(self.robot.command.velocity) > .001 or np.linalg.norm(self.robot.command.yaw_rate) > .01:
+                response.message = 'Navigation must release its velocity command before handoff'
+                return response
+            self.stair_gait = StairGait(self.robot.default_stance, x, y, (0., .32, .64, 1.46, 1.78, 2.10))
+            self.stair_gait.limit_descent_reach = self.stair_support_recovery
+            self.stair_fault_reported = False
+            self.stair_velocity_at = None
+            self.stair_support_extension[:] = 0.
+            self.stair_support_loss_at = None
+        elif not request.data and self.stair_gait is not None:
+            if x < 2.32 or z >= .34 or abs(self.robot.state.imu_roll) > .25:
+                response.message = 'Navigation can resume after the robot returns upright to the exit floor'
+                return response
+            self.stair_gait = None
+            self.robot.command.velocity[:] = 0.
+            self.robot.command.yaw_rate[:] = 0.
+            self.robot.state.ticks = 0
+        response.success = True
+        response.message = 'Stair controller active' if request.data else 'Navigation controller active'
+        return response
+
+    def on_stair_geometric_contacts(self, msg):
+        if len(msg.contacts) == 4:
+            self.stair_geometric_contacts = (self.get_clock().now(), msg.contacts)
 
     def control_loop(self):
         # Wait for startup delay before sending any commands
@@ -54,8 +182,30 @@ class RobotControllerNode(Node):
         if self.verbose:
             self.get_logger().info("Control loop triggered")
         
-        self.robot.change_controller()
-        leg_positions = self.robot.run()
+        if self.stair_gait is None:
+            self.robot.change_controller()
+            leg_positions = self.robot.run()
+        else:
+            contacts = self.stair_contacts
+            if self.stair_geometric_contacts is not None:
+                stamp, geometric = self.stair_geometric_contacts
+                if (self.get_clock().now() - stamp).nanoseconds < 700_000_000:
+                    contacts = [sensed or near_floor for sensed, near_floor in
+                                zip(contacts or [False] * 4, geometric)]
+            moving = self.robot.command.velocity[0] > 0
+            if self.stair_me332:
+                now = self.get_clock().now()
+                moving = (self.stair_forward and self.stair_velocity_at is not None
+                          and (now - self.stair_velocity_at).nanoseconds < 500_000_000
+                          and self.stair_pose_at is not None
+                          and (now - self.stair_pose_at).nanoseconds < 1_000_000_000)
+            moving = self.update_stair_support(moving)
+            leg_positions = self.stair_gait.step(
+                moving, contacts,
+                self.stair_measured_x, self.stair_measured_y)
+            if self.stair_gait.fault and not self.stair_fault_reported:
+                self.get_logger().error(self.stair_gait.fault)
+                self.stair_fault_reported = True
 
         dx = self.robot.state.body_local_position[0]
         dy = self.robot.state.body_local_position[1]
@@ -64,10 +214,37 @@ class RobotControllerNode(Node):
         roll = self.robot.state.body_local_orientation[0]
         pitch = self.robot.state.body_local_orientation[1]
         yaw = self.robot.state.body_local_orientation[2]
+        drop_leg = None
+        if (self.stair_gait is not None and self.stair_measured_x is not None
+                and (self.stair_me332 or self.stair_gait.near_descent(self.stair_measured_x))):
+            leg = self.stair_gait.swing_leg
+            if self.stair_gait.near_descent(self.stair_measured_x):
+                # Shorten the high-side support legs and lengthen the low side.
+                for support in range(4):
+                    if support != leg:
+                        correction = .8 * self.robot.state.imu_roll * leg_positions[1, support]
+                        leg_positions[2, support] += np.clip(correction, -.04, .04)
+                        leg_positions[2, support] -= self.stair_support_extension[support]
+            if leg is not None:
+                max_roll = .50 if self.stair_gait.near_descent(self.stair_measured_x) else .20
+                tilt = rotxyz(
+                    float(np.clip(self.robot.state.imu_roll, -max_roll, max_roll)),
+                    float(np.clip(self.robot.state.imu_pitch, -.20, .20)), 0.)
+                target = leg_positions[:, leg].copy()
+                drop_edge = self.stair_gait.drop_edge
+                if drop_edge is not None:
+                    drop_leg = leg
+                    target[0] = min(target[0], drop_edge + self.stair_gait.DROP_EDGE_CLEARANCE
+                                    - self.stair_measured_x)
+                # Stair heights describe the contact surface, so the desired
+                # foot center is one 20 mm foot radius above that surface.
+                target[2] = self.stair_gait.feet[leg, 2] + .02 - self.stair_measured_z
+                leg_positions[:, leg] = tilt.T @ target
 
         try:
             
-            joint_angles = self.inverseKinematics.inverse_kinematics(leg_positions, dx, dy, dz, roll, pitch, yaw)
+            joint_angles = self.inverseKinematics.inverse_kinematics(
+                leg_positions, dx, dy, dz, roll, pitch, yaw, limit_knee_for=drop_leg)
 
             
             joint_command_msg = Float64MultiArray()

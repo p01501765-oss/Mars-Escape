@@ -1,0 +1,1202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.8">
+  <world name="default">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu">
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact">
+    </plugin>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+              <torsional>
+                <coefficient>1.0</coefficient>
+              </torsional>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1e6</kp>
+                <kd>100</kd>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_00">
+      <static>true</static>
+      <pose>-4.199999999999999 0.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_01">
+      <static>true</static>
+      <pose>0.6 0.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_02">
+      <static>true</static>
+      <pose>-4.199999999999999 1.2 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_03">
+      <static>true</static>
+      <pose>0.6 1.2 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_04">
+      <static>true</static>
+      <pose>-4.199999999999999 2.4 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_05">
+      <static>true</static>
+      <pose>0.6 2.4 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_06">
+      <static>true</static>
+      <pose>-4.199999999999999 3.5999999999999996 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_07">
+      <static>true</static>
+      <pose>0.6 3.5999999999999996 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_08">
+      <static>true</static>
+      <pose>-3.5999999999999996 -0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_09">
+      <static>true</static>
+      <pose>-3.5999999999999996 4.199999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_10">
+      <static>true</static>
+      <pose>-2.4 -0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_11">
+      <static>true</static>
+      <pose>-2.4 4.199999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_12">
+      <static>true</static>
+      <pose>-1.2 -0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_13">
+      <static>true</static>
+      <pose>-1.2 4.199999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_14">
+      <static>true</static>
+      <pose>0.0 -0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_15">
+      <static>true</static>
+      <pose>0.0 4.199999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_16">
+      <static>true</static>
+      <pose>-2.9999999999999996 0.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_17">
+      <static>true</static>
+      <pose>-2.9999999999999996 0.6849999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_18">
+      <static>true</static>
+      <pose>-2.9999999999999996 1.7149999999999999 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_19">
+      <static>true</static>
+      <pose>-2.9999999999999996 2.4 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_20">
+      <static>true</static>
+      <pose>-2.9999999999999996 3.5999999999999996 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_21">
+      <static>true</static>
+      <pose>-1.7999999999999998 0.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_22">
+      <static>true</static>
+      <pose>-1.7999999999999998 1.2 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_23">
+      <static>true</static>
+      <pose>-1.7999999999999998 1.8849999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_24">
+      <static>true</static>
+      <pose>-1.7999999999999998 2.915 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_25">
+      <static>true</static>
+      <pose>-1.7999999999999998 3.5999999999999996 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_26">
+      <static>true</static>
+      <pose>-0.6 -0.515 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_27">
+      <static>true</static>
+      <pose>-0.6 0.515 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 0.16999999999999998 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_28">
+      <static>true</static>
+      <pose>-0.6 1.2 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_29">
+      <static>true</static>
+      <pose>-0.6 2.4 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_30">
+      <static>true</static>
+      <pose>-0.6 3.5999999999999996 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.1 1.2 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_31">
+      <static>true</static>
+      <pose>-4.114999999999999 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_32">
+      <static>true</static>
+      <pose>-3.0849999999999995 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_33">
+      <static>true</static>
+      <pose>-3.5999999999999996 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_34">
+      <static>true</static>
+      <pose>-3.5999999999999996 3.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_35">
+      <static>true</static>
+      <pose>-2.4 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_36">
+      <static>true</static>
+      <pose>-2.915 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_37">
+      <static>true</static>
+      <pose>-1.8849999999999998 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_38">
+      <static>true</static>
+      <pose>-2.4 3.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_39">
+      <static>true</static>
+      <pose>-1.7149999999999999 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_40">
+      <static>true</static>
+      <pose>-0.6849999999999999 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_41">
+      <static>true</static>
+      <pose>-1.7149999999999999 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_42">
+      <static>true</static>
+      <pose>-0.6849999999999999 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.16999999999999998 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_43">
+      <static>true</static>
+      <pose>-1.2 3.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_44">
+      <static>true</static>
+      <pose>0.0 0.6 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_45">
+      <static>true</static>
+      <pose>0.0 1.7999999999999998 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_wall_46">
+      <static>true</static>
+      <pose>0.0 3.0 0.3 0 0 0</pose>
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 0.1 0.6</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.22 .32 .48 1</ambient>
+            <diffuse>.25 .38 .57 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

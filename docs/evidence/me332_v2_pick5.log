@@ -1,0 +1,4 @@
+[INFO] [1797049493.387385601] [arm_motion_test]: Vision target blue: [-0.941, -3.36, 0.015]
+[INFO] [1797049518.470401441] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797049552.888020513] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797049576.592585958] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s

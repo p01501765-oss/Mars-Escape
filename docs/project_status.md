@@ -1,5 +1,11 @@
 # Mars Escape 验证状态与后续工作
 
+## 2026-12-09 追加验收
+
+Ubuntu 22.04 WSL 中安装 Gazebo Harmonic（Sim 8.16.0）与 Nav2，并从 Humble 分支以 `GZ_VERSION=harmonic` 编译 `gz_ros2_control`。修复机械臂包安装规则后，整机工作区 9 个包构建通过。无界面空场中三个控制器均 active，[机械臂 A–H 测试](evidence/arm_motion_2026-12-09.log)通过；[完整抓放测试](evidence/sample_pick_place_2026-12-09.log)中，圆柱抬升 80 mm 并保持 2 秒，随后放回、松爪、撤离均通过，日志记录的高度和平面误差均为 0.000 m。
+
+Nav2 独立启动后 `bt_navigator` 与 `planner_server` 均 active，地图、激光、里程计和速度命令话题可见。此次未执行导航目标；现有地图也不对应空场。完整导航抓取任务和课程迷宫要求仍待实现。以下保留 2026-12-04 的历史记录。
+
 验证日期为 2026-12-04。分支为 feature/mars-integration，环境为 Ubuntu 22.04、ROS 2 Humble 和 Gazebo Sim 8.15.0，使用本地编译的 gz_ros2_control。
 
 ## 本次复核

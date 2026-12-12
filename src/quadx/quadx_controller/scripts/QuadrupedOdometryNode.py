@@ -144,6 +144,10 @@ class DogOdometry(Node):
             self.foot_contacts_callback,
             qos_best_effort
         )
+        self.planned_support = None
+        if self.declare_parameter('planned_support_fallback', False).value:
+            self.create_subscription(RobotFootContact, 'planned_foot_contact',
+                                     self.on_planned_support, qos_best_effort)
 
         # Transform broadcaster
         if self.enable_odom_tf:
@@ -332,9 +336,16 @@ class DogOdometry(Node):
 
         delta_x_total, delta_y_total = 0.0, 0.0
         contact_count = 0
+        contacts = self.foot_contacts
+        if not any(contacts) and self.planned_support is not None:
+            stamp, planned = self.planned_support
+            if 0 <= (current_time - stamp).nanoseconds < 100_000_000:
+                # Gait phase supplies contact classification only. Translation
+                # still comes from the measured joint positions.
+                contacts = planned
 
         for i in range(4):  # For each foot
-            if self.foot_contacts[i]:  # If foot is on the ground
+            if contacts[i]:  # If foot is on the ground
                 # Use foot position relative to base_link
                 foot_rel_x, foot_rel_y = self.foot_positions[i][0], self.foot_positions[i][1]
 
@@ -403,6 +414,10 @@ class DogOdometry(Node):
 
         # Do not update theta here, it is set only from IMU
         self.last_position_time = current_time
+
+    def on_planned_support(self, msg):
+        if len(msg.contacts) == 4:
+            self.planned_support = (self.get_clock().now(), list(msg.contacts))
 
     def publish_odometry(self):
         odom = Odometry()

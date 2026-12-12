@@ -1,0 +1,5 @@
+[INFO] [1797046652.004813801] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797046654.668123081] [mars_stair_demo]: Stair controller active
+[INFO] [1797046654.669365756] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+Stair test failed: Stair traversal timed out near x=-1.125
+[ros2run]: Process exited with failure 1

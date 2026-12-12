@@ -6,6 +6,7 @@
     <!-- Go2 model arguments -->
     <xacro:arg name="robot_name" default="go2"/>
     <xacro:arg name="enable_arm_control" default="false"/>
+    <xacro:arg name="target_camera_y" default="0.40"/>
 
     <!-- Include original Go2 model -->
     <xacro:include
@@ -26,5 +27,25 @@
                 rpy="0 0 0"/>
 
     </joint>
+
+    <!-- Downward RGB camera for recognizing a ground sample at the grasp station. -->
+    <link name="target_camera_link"/>
+    <joint name="target_camera_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="target_camera_link"/>
+        <origin xyz="0.25 $(arg target_camera_y) 0.55" rpy="0 1.57079632679 0"/>
+    </joint>
+    <gazebo reference="target_camera_link">
+        <sensor name="target_camera" type="camera">
+            <topic>/target/image_raw</topic>
+            <update_rate>10</update_rate>
+            <always_on>true</always_on>
+            <camera>
+                <horizontal_fov>1.2</horizontal_fov>
+                <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+                <clip><near>0.05</near><far>3.0</far></clip>
+            </camera>
+        </sensor>
+    </gazebo>
 
 </robot>

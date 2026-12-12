@@ -57,8 +57,14 @@ def activate(node, expected_types):
             )
 
     controllers = snapshot(wait=60.0)
-    if node.get_node_names_and_namespaces().count(('controller_manager', '/')) != 1:
-        raise RuntimeError(f'Expected exactly one {MANAGER} in this ROS domain')
+    graph_deadline = monotonic() + 5.0
+    while monotonic() < graph_deadline:
+        manager_count = node.get_node_names_and_namespaces().count(('controller_manager', '/'))
+        if manager_count == 1:
+            break
+        rclpy.spin_once(node, timeout_sec=.1)
+    else:
+        raise RuntimeError(f'Expected exactly one {MANAGER} in this ROS domain; found {manager_count}')
 
     pending = []
     for name in expected_types:

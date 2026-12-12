@@ -1,0 +1,5 @@
+[INFO] [1797073146.446716478] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797073147.988172604] [arm_motion_test]: Vision target blue: [-6.089, -5.812, 0.015]
+[INFO] [1797073174.302134763] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797073211.034926681] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797073248.554856270] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s

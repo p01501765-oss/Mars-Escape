@@ -1,0 +1,30 @@
+[INFO] [1796864134.166888127] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1796864134.167050076] [ros_gz_sim]: OK creation of entity.
+[INFO] [1796864140.741650953] [basic_navigator]: Nav2 is ready for use!
+[INFO] [1796864140.742115339] [basic_navigator]: MISSION: navigating from start to the reference sample
+[INFO] [1796864140.742438575] [basic_navigator]: MAZE WAYPOINT 1/7: (-3.60, 1.20), yaw=0.00
+[INFO] [1796864140.743078486] [basic_navigator]: Navigating to goal: -3.6 1.2...
+[INFO] [1796864156.864850152] [basic_navigator]: MAZE WAYPOINT 2/7: (-2.40, 1.20), yaw=1.57
+[INFO] [1796864156.865667491] [basic_navigator]: Navigating to goal: -2.4 1.2...
+[INFO] [1796864172.878845899] [basic_navigator]: MAZE WAYPOINT 3/7: (-2.40, 2.40), yaw=0.00
+[INFO] [1796864172.879510398] [basic_navigator]: Navigating to goal: -2.4 2.4...
+[INFO] [1796864189.141945902] [basic_navigator]: MAZE WAYPOINT 4/7: (-1.20, 2.40), yaw=-1.57
+[INFO] [1796864189.142679532] [basic_navigator]: Navigating to goal: -1.2 2.4...
+[INFO] [1796864206.505295040] [basic_navigator]: MAZE WAYPOINT 5/7: (-1.20, 1.20), yaw=-1.57
+[INFO] [1796864206.505872522] [basic_navigator]: Navigating to goal: -1.2 1.2...
+[INFO] [1796864213.827809122] [basic_navigator]: MAZE WAYPOINT 6/7: (-1.20, 0.00), yaw=0.00
+[INFO] [1796864213.828562900] [basic_navigator]: Navigating to goal: -1.2 0.0...
+[INFO] [1796864229.391085093] [basic_navigator]: MAZE WAYPOINT 7/7: (0.00, 0.00), yaw=0.00
+[INFO] [1796864229.391995567] [basic_navigator]: Navigating to goal: 0.0 0.0...
+[INFO] [1796864240.973277413] [basic_navigator]: Navigation result: base x=-0.026, y=-0.024, yaw=0.021
+TARGET STATIONARY: displacement 0.000 m
+[INFO] [1796864241.402019425] [mars_target_detector]: TARGET DETECTED: orange sample, pixels=56, image centroid=(197.0, 151.0) in 320x240
+[INFO] [1796864241.444904854] [arm_motion_test]: MISSION: navigation complete; starting pick and place
+[INFO] [1796864242.594906452] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1796864289.320290935] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1796864309.216780806] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1796864324.906928783] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1796864324.907270595] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1796864339.759408870] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1796864414.284930857] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m
+[INFO] [1796864414.286501427] [arm_motion_test]: MISSION PASS: autonomous navigation and pick/place completed

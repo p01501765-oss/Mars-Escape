@@ -1,0 +1,7 @@
+[INFO] [1797043784.190093773] [mars_stair_demo]: Starting stair traversal using /cmd_vel
+[INFO] [1797043831.380088089] [mars_stair_demo]: UP 1: x=0.242, base z=0.369
+[INFO] [1797043847.342635203] [mars_stair_demo]: UP 2: x=0.444, base z=0.420
+[INFO] [1797043867.987923096] [mars_stair_demo]: UP 3: x=0.768, base z=0.520
+[INFO] [1797043905.398679742] [mars_stair_demo]: TOP: x=1.169, base z=0.571
+Stair test failed: Robot left safe corridor or tipped: (1.2316926793243161, 0.23967921939855064, 0.47483373715280347, -1.1119909637252676, 0.032004092310006)
+[ros2run]: Process exited with failure 1

@@ -1,0 +1,7 @@
+[INFO] [1796985658.264119171] [mars_stair_demo]: Selected TROT gait for stair traversal
+[INFO] [1796985763.407775007] [mars_stair_demo]: UP 1: x=0.156, base z=0.321
+[INFO] [1796985802.511508115] [mars_stair_demo]: UP 2: x=0.663, base z=0.422
+[INFO] [1796985836.323105684] [mars_stair_demo]: UP 3: x=1.173, base z=0.522
+[INFO] [1796985918.042354774] [mars_stair_demo]: TOP: x=2.154, base z=0.572
+Stair test failed: Robot stuck near x=2.159, base z=0.505
+[ros2run]: Process exited with failure 1

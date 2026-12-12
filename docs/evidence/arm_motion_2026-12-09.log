@@ -1,0 +1,18 @@
+[INFO] [1796826744.760841008] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1796826745.014441880] [arm_motion_test]: Command order: base_joint, shoulder_joint, elbow_joint, wrist_joint, finger_joint_1
+[INFO] [1796826745.014758261] [arm_motion_test]: A: verify neutral pose
+[INFO] [1796826745.377331352] [arm_motion_test]: A: verify neutral pose passed
+[INFO] [1796826745.377665706] [arm_motion_test]: B: yaw J1 left
+[INFO] [1796826748.438706204] [arm_motion_test]: B: yaw J1 left passed
+[INFO] [1796826748.439035163] [arm_motion_test]: C: lift at J2
+[INFO] [1796826751.511111656] [arm_motion_test]: C: lift at J2 passed
+[INFO] [1796826751.511396138] [arm_motion_test]: D: lift at J3
+[INFO] [1796826754.562669479] [arm_motion_test]: D: lift at J3 passed
+[INFO] [1796826754.562960412] [arm_motion_test]: E: lift at J4
+[INFO] [1796826757.613375388] [arm_motion_test]: E: lift at J4 passed
+[INFO] [1796826757.613652114] [arm_motion_test]: F: close fingers slowly
+[INFO] [1796826759.413622807] [arm_motion_test]: F: close fingers slowly passed
+[INFO] [1796826759.413920749] [arm_motion_test]: G: open fingers slowly
+[INFO] [1796826761.243381527] [arm_motion_test]: G: open fingers slowly passed
+[INFO] [1796826761.243675486] [arm_motion_test]: H: verify return to neutral
+[INFO] [1796826761.613719166] [arm_motion_test]: H: verify return to neutral passed

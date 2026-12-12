@@ -1,0 +1,4 @@
+[INFO] [1797043646.201940584] [mars_stair_demo]: Starting stair traversal using /cmd_vel
+[INFO] [1797043692.941044213] [mars_stair_demo]: UP 1: x=0.149, base z=0.369
+Stair test failed: Robot stuck near x=0.143, base z=0.408
+[ros2run]: Process exited with failure 1

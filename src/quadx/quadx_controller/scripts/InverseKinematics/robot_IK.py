@@ -50,7 +50,7 @@ class InverseKinematics:
 
         return np.array([pos_FR[:3], pos_FL[:3], pos_RR[:3], pos_RL[:3]])
 
-    def inverse_kinematics(self, leg_positions, dx, dy, dz, roll, pitch, yaw):
+    def inverse_kinematics(self, leg_positions, dx, dy, dz, roll, pitch, yaw, *, limit_knee_for=None):
         """
         Calculate inverse kinematics for all legs.
         """
@@ -72,7 +72,9 @@ class InverseKinematics:
  
             D = (H**2 - self.l3**2 - self.l4**2) / (2 * self.l3 * self.l4)
             # Safety bound: clamp D to valid range for sqrt(1 - D^2)
-            D = max(-1.0, min(1.0, D))
+            # Recompute the hip angle with the attainable knee angle when probing a drop.
+            max_d = cos(0.83776) if i == limit_knee_for else 1.0
+            D = max(-1.0, min(max_d, D))
 
             theta4 = -atan2(sqrt(1 - D**2), D)
 

@@ -13,6 +13,11 @@ install(PROGRAMS
   scripts/arm_command_guard.py
   scripts/arm_motion_test.py
   scripts/sample_grasp.py
+  scripts/run_mission_demo.py
+  scripts/run_stair_demo.py
+  scripts/run_me332_navigation.py
+  scripts/target_detection.py
+  scripts/sim_localization.py
   scripts/start_controllers.py
   DESTINATION lib/${PROJECT_NAME}
 )

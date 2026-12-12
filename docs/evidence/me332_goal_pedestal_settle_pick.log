@@ -1,0 +1,8 @@
+[INFO] [1797074516.102029101] [arm_motion_test]: Vision target blue: [-6.09, -5.809, 0.065]
+[INFO] [1797074539.914947220] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797074572.029652476] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797074591.566456235] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.067 m after 2 s
+[INFO] [1797074591.735646781] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-6.168, -5.768, 0.019]
+[INFO] [1797074611.116515879] [arm_motion_test]: GOAL RELEASE: ball bottom 0.021 m above floor
+Grasp test stopped: Goal placement did not settle: [-6.0769126  -6.07793763  0.03599999], drift 0.330 m
+[ros2run]: Process exited with failure 1
