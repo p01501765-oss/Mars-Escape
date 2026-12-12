@@ -21,7 +21,7 @@
 | 6 | 按实测机身高度和姿态修正摆动脚 | 日志记录 `UP 1`，机身沿台阶前进 0.149 m，高度 0.369 m。下一次右前脚落脚未确认 |
 | 7 | 按腿长限制紧凑台阶的前伸距离 | **三级上台阶与登顶均通过**。平台处机身高度 0.571 m。准备下第一级时横滚达到 −1.112 rad，停止测试 |
 
-平地通过路线沿中央区域东侧绕行。官方起点、跨越台阶、官方终点的连续任务以及官方地图上的识别和抓取尚未验证。
+本轮的平地通过路线沿中央区域东侧绕行。后续已经单独验证入口三色识别和入口蓝球抓取，完整携球越障仍待验证。[后续记录](me332_v2_comparison.md) · [终点放球联调](me332_stair_and_goal_placement.md)
 
 - 平地首轮 [日志](evidence/me332_nav.log) · [位姿](evidence/me332_nav.csv)
 - 平地通过 [日志](evidence/me332_nav_waypoints.log) · [位姿](evidence/me332_nav_waypoints.csv)
@@ -33,7 +33,7 @@
 
 在 WSL 的 `~/Mars-Escape` 内加载 Humble 和本地 Gazebo 控制工作区，再加载项目 `install/setup.bash`。测试使用 Gazebo Harmonic。以下每次启动都要把控制终端的 `ROS_DOMAIN_ID` 和 `GZ_PARTITION` 设为对应的值，后者见启动日志中的 `Gazebo Transport partition`。分别启动两次仿真。
 
-首次同步源码后，在 WSL 执行 `chmod +x src/mars_robot_description/scripts/run_me332_navigation.py src/mars_robot_description/scripts/run_stair_demo.py`，再用 `colcon build --symlink-install --packages-select quadx_gazebo quadx_controller mars_robot_description` 构建。
+在 WSL 的 Linux 文件系统克隆项目后，用 `colcon build --symlink-install --packages-select quadx_gazebo quadx_controller mars_robot_description` 构建。
 
 ### 官方起点到终点
 

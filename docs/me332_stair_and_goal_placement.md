@@ -63,3 +63,11 @@ ros2 run mars_robot_description run_stair_demo.py --confirm-course --me332 \
 终点独立试验以 `(-6, -6)`、朝西生成机器狗。将测试世界中的蓝球设在 `(-6.09, -5.81, 0.065)`，在其下方加入顶面高 0.05 m、半径 0.014 m 的固定托台。启动后执行 `ros2 run mars_robot_description sample_grasp.py --confirm-clear --course-color blue --place-after-pick-at-goal --ball-surface-z .05`。该试验同时验证物理夹持和终点落地。正式任务的场景文件中没有测试托台。
 
 从楼梯出口起步的导航使用 `run_me332_navigation.py --from-stair-exit --csv /tmp/me332_exit.csv`。第一次测试卡在出口处的转弯，后续一次卡在 Nav2 生命周期配置。加入 `--startup-timeout` 后，独立测试确认缺少地图服务时能在设定时限后退出并打印服务名。整个从入口取球、越障、导航到终点并放球的任务仍需验证。
+
+## 四足步态对照
+
+当前下降依次摆动右前、左前、右后和左后脚。实测停滞发生在落脚和承重交接处。单腿抬起后，预设移重心轨迹一度使其他支撑脚离地。右前膝也曾停在伸展限位，无法继续把足端放低。
+
+公开的 ANYmal 方法在抬腿前联合检查落脚点、三足支撑下的机身姿态和关节可达范围。执行时确认预期触地状态，再按实测足端重新规划下一步。课程场景可直接用已知踏面和 Gazebo 接触反馈实现这套检查。[ETH Zurich 论文](https://www.research-collection.ethz.ch/server/api/core/bitstreams/3e37a431-d6b9-458f-aad4-9348891eb498/content) · [ANYmal 楼梯演示，5:09 起](https://www.youtube.com/watch?v=zXbb6KQ0xV8&t=309s)
+
+Go2 Edu 的实机研究中，坡面保持周期性对角小跑。下楼时减小后腿抬脚高度，由前腿承担更多过渡支撑。课程仿真下一步可用前脚触地承重作为后脚抬起的条件，并同步记录四脚触地时序和机身姿态。[Go2 Edu 实机研究](https://journals.sagepub.com/doi/10.1177/17298806261477177)
