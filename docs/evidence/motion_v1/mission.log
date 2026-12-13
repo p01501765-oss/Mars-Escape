@@ -1,0 +1,36 @@
+[INFO] [1797163066.069536883] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797163066.102132034] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797163086.673258549] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.762, y=-3.709
+ALIGNED [-0.8525 -3.5508  0.2659] 0.0011
+[INFO] [1797163100.216430012] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797163101.715289114] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797163104.783924955] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797163111.159467972] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797163123.872927123] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.988 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.988 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.748  -3.7495  0.2698] 0.0053
+Gazebo physics step 2 ms
+[INFO] [1797163148.424458236] [mars_stair_demo]: Stair controller active
+[INFO] [1797163148.426462829] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797163171.758993022] [mars_stair_demo]: UP 1: x=0.123, base z=0.351
+[INFO] [1797163178.973115946] [mars_stair_demo]: UP 2: x=0.444, base z=0.448
+[INFO] [1797163188.888341460] [mars_stair_demo]: UP 3: x=0.771, base z=0.548
+[INFO] [1797163205.773953489] [mars_stair_demo]: TOP: x=1.151, base z=0.556
+Stair test failed: Controller stopped: Foot 3 did not establish support on the target tread; gaps [0.01, -0.0, -0.0, -0.0] m
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 188, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 155, in run_chain
+    execute('run_stair_demo', '--confirm-course', '--me332', '--live-pose',
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 112, in execute
+    raise RuntimeError(f'{script} exited with status {proc.returncode}')
+RuntimeError: run_stair_demo exited with status 1
+[ros2run]: Process exited with failure 1

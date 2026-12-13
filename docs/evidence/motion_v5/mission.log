@@ -1,0 +1,37 @@
+[INFO] [1797163913.234769064] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797163913.272194030] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797163935.294254835] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.755, y=-3.709
+ALIGNED [-0.8502 -3.5542  0.2685] -0.003
+[INFO] [1797163948.216623382] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797163949.758522013] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797163954.907025602] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797163961.720679879] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797163969.492288252] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.987 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.987 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7458 -3.7466  0.27  ] -0.0135
+Gazebo physics step 2 ms
+[INFO] [1797163994.431675599] [mars_stair_demo]: Stair controller active
+[INFO] [1797163994.433366520] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797164018.851556419] [mars_stair_demo]: UP 1: x=0.120, base z=0.356
+[INFO] [1797164025.088586763] [mars_stair_demo]: UP 2: x=0.440, base z=0.448
+[INFO] [1797164033.470805517] [mars_stair_demo]: UP 3: x=0.765, base z=0.548
+[INFO] [1797164053.248396560] [mars_stair_demo]: TOP: x=1.153, base z=0.556
+[INFO] [1797164087.993497140] [mars_stair_demo]: DOWN 1: x=1.622, base z=0.472
+[INFO] [1797164103.087127594] [mars_stair_demo]: DOWN 2: x=1.941, base z=0.372
+Stair test failed: Controller stopped: Foot 2 did not establish support on the target tread; gaps [0.0, 0.006, -0.0, -0.0] m
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 188, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/tmp/motionV2/run_me332_chain.py", line 155, in run_chain
+    execute('run_stair_demo', '--confirm-course', '--me332', '--live-pose',
+  File "/tmp/motionV2/run_me332_chain.py", line 112, in execute
+    raise RuntimeError(f'{script} exited with status {proc.returncode}')
+RuntimeError: run_stair_demo exited with status 1

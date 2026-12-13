@@ -1,0 +1,17 @@
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+[INFO] [1797163258.716055363] [basic_navigator]: Canceling current task.
+NAV FAIL: Nav2 startup timed out waiting for map_server to become active
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 188, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/tmp/motionV2/run_me332_chain.py", line 138, in run_chain
+    execute('run_me332_navigation', '--destination', 'stairs', '--timeout', 450,
+  File "/tmp/motionV2/run_me332_chain.py", line 112, in execute
+    raise RuntimeError(f'{script} exited with status {proc.returncode}')
+RuntimeError: run_me332_navigation exited with status 1

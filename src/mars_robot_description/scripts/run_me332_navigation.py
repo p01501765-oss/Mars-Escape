@@ -78,7 +78,8 @@ def main():
         if args.amcl_route:
             route[3] = (-.12, -5.70, -math.pi / 2)
         if args.from_stair_exit:
-            route = [(-3.64, -4.72, -math.pi / 2), *route[2:]]
+            # Clear the narrow exit before aligning east with the lower aisle.
+            route = [(-3.22, -4.68, 0.), *route[2:]]
     rclpy.init()
     navigator = BasicNavigator()
     try:

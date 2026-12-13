@@ -1,0 +1,65 @@
+[INFO] [1797164826.773288535] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797164826.805756324] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+Exception sending a multicast message:Network is unreachable
+[INFO] [1797166329.005766194] [basic_navigator]: Canceling current task.
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_navigation.py", line 113, in main
+    position, _ = entity_pose(snapshot(), 'mars_escape')
+  File "/tmp/motionV2/sample_grasp.py", line 54, in snapshot
+    return subprocess.check_output(
+  File "/usr/lib/python3.10/subprocess.py", line 421, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/usr/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 1154, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib/python3.10/subprocess.py", line 2022, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.10/subprocess.py", line 1198, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['gz', 'topic', '-e', '-t', '/world/default/pose/info', '-n', '1']' timed out after 8 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_navigation.py", line 131, in <module>
+    raise SystemExit(main())
+  File "/tmp/motionV2/run_me332_navigation.py", line 122, in main
+    navigator.cancelTask()
+  File "/opt/ros/humble/lib/python3.10/site-packages/nav2_simple_commander/robot_navigator.py", line 275, in cancelTask
+    rclpy.spin_until_future_complete(self, future)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 256, in spin_until_future_complete
+    executor.spin_until_future_complete(future, timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 337, in spin_until_future_complete
+    self.spin_once_until_future_complete(future, timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 819, in spin_once_until_future_complete
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 196, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/tmp/motionV2/run_me332_chain.py", line 142, in run_chain
+    execute('run_me332_navigation', '--destination', 'stairs', '--timeout', 450,
+  File "/tmp/motionV2/run_me332_chain.py", line 116, in execute
+    raise RuntimeError(f'{script} exited with status {proc.returncode}')
+RuntimeError: run_me332_navigation exited with status 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 199, in <module>
+    physics_step(1)
+  File "/tmp/motionV2/run_me332_chain.py", line 133, in physics_step
+    raise RuntimeError(f'Physics setting failed: {result.stdout}')
+RuntimeError: Physics setting failed: 

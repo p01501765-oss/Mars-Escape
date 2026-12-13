@@ -1,0 +1,57 @@
+[INFO] [1797164175.273969964] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797164175.307100617] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797164196.414222369] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.741, y=-3.725
+ALIGNED [-0.8495 -3.5539  0.27  ] 0.0003
+[INFO] [1797164211.692501334] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797164214.845972666] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797164221.494430134] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797164231.003499052] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.977 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.977 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7458 -3.7462  0.27  ] 0.0004
+Gazebo physics step 2 ms
+[INFO] [1797164254.217543154] [mars_stair_demo]: Stair controller active
+[INFO] [1797164254.219621984] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797164278.606375150] [mars_stair_demo]: UP 1: x=0.120, base z=0.356
+[INFO] [1797164284.799538784] [mars_stair_demo]: UP 2: x=0.448, base z=0.448
+[INFO] [1797164294.637595324] [mars_stair_demo]: UP 3: x=0.770, base z=0.548
+[INFO] [1797164312.610814353] [mars_stair_demo]: TOP: x=1.151, base z=0.556
+[INFO] [1797164346.908291786] [mars_stair_demo]: DOWN 1: x=1.622, base z=0.473
+[INFO] [1797164363.663289765] [mars_stair_demo]: DOWN 2: x=1.943, base z=0.374
+[INFO] [1797164387.213899285] [mars_stair_demo]: DOWN 3: x=2.422, base z=0.322
+[INFO] [1797164390.838607037] [mars_stair_demo]: Navigation controller active
+[INFO] [1797164390.841064192] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.420, z=0.299, descent max |roll|=0.090
+[INFO] [1797164392.918320185] [basic_navigator]: Getting path...
+PLAN: 514 poses to (-6.00, -6.00)
+WAYPOINT 1/4: (-3.22, -4.68)
+[INFO] [1797164392.954961462] [basic_navigator]: Navigating to goal: -3.22 -4.68...
+[INFO] [1797164423.261067703] [basic_navigator]: Canceling current task.
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:389
+NAV FAIL: 
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 188, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/tmp/motionV2/run_me332_chain.py", line 159, in run_chain
+    execute('run_me332_navigation', '--from-stair-exit', '--timeout', 600,
+  File "/tmp/motionV2/run_me332_chain.py", line 104, in execute
+    check_ball(stream, color, writer)
+  File "/tmp/motionV2/run_me332_chain.py", line 55, in check_ball
+    scene = stream.read()
+  File "/tmp/motionV2/sample_grasp.py", line 127, in read
+    raise RuntimeError('No recent pose frame on Gazebo transport')
+RuntimeError: No recent pose frame on Gazebo transport
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 191, in <module>
+    physics_step(1)
+  File "/tmp/motionV2/run_me332_chain.py", line 129, in physics_step
+    raise RuntimeError(f'Physics setting failed: {result.stdout}')
+RuntimeError: Physics setting failed: 

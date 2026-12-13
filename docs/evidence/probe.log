@@ -1,0 +1,6 @@
+[INFO] [1797100105.803295180] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797100105.899111339] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797100162.437657856] [mars_stair_demo]: DOWN 1: x=1.626, base z=0.476
+[INFO] [1797100176.703285471] [mars_stair_demo]: DOWN 2: x=1.940, base z=0.374
+Stair test failed: Controller stopped: Foot 2 did not establish support on the target tread; gaps [-0.0, -0.0, 0.007, -0.0] m
+[ros2run]: Process exited with failure 1

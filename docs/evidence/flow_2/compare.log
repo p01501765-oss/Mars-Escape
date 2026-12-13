@@ -1,0 +1,26 @@
+motion_v7 complete
+UP 3: 40.53 s
+TOP: 58.57 s
+DOWN 1: 93.13 s
+DOWN 3: 133.55 s
+STAIR PASS 139.87 s
+Peak absolute roll, pitch (deg) [ 5.16 12.19]
+x -0.5 to 0.96, six-sample windows below 2 mm: 46.3%
+x 0.96 to 2.42, six-sample windows below 2 mm: 65.4%
+FR: 7/7 ordered surfaces
+FL: 7/7 ordered surfaces
+RR: 7/7 ordered surfaces
+RL: 7/7 ordered surfaces
+flow_2 complete
+UP 3: 34.73 s
+TOP: 48.78 s
+DOWN 1: 76.07 s
+DOWN 3: 107.74 s
+STAIR PASS 110.88 s
+Peak absolute roll, pitch (deg) [ 5.32 12.28]
+x -0.5 to 0.96, six-sample windows below 2 mm: 34.0%
+x 0.96 to 2.42, six-sample windows below 2 mm: 56.0%
+FR: 7/7 ordered surfaces
+FL: 7/7 ordered surfaces
+RR: 7/7 ordered surfaces
+RL: 7/7 ordered surfaces

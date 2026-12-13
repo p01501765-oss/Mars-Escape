@@ -1,0 +1,16 @@
+Synthetic landmarks x [0.3, 0.7, 0.3, 0.7]
+识别结果 away
+away before [0.324 0.005 0.27 ] after [0.021 0.005 0.27 ]
+ACTION PASS away
+Synthetic landmarks bend [1.6, 0.45, 1.6, 0.45]
+识别结果 come
+come before [0.021 0.005 0.27 ] after [0.332 0.012 0.27 ]
+ACTION PASS come
+Synthetic landmarks y [0.35, 0.68]
+识别结果 sit
+sit before [0.332 0.012 0.27 ] after [0.336 0.012 0.12 ]
+ACTION PASS sit
+Synthetic landmarks y [0.7, 0.4]
+识别结果 up
+up before [0.336 0.012 0.12 ] after [0.345 0.012 0.27 ]
+ACTION PASS up

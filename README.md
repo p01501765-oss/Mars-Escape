@@ -14,7 +14,11 @@ ROS 2 based Unitree Go2 Embodied AI Project
 
 ## ME332 课程地图
 
-使用 `ros2 launch mars_robot_description me332.launch.py profile:=basic` 启动基础迷宫，使用 `profile:=bonus` 加载中央三级台阶和入口三色球。平地导航与三级上阶已有 Gazebo 日志。蓝球已通过终点独立抓放测试，下阶和携球全流程仍在调试。
+使用 `ros2 launch mars_robot_description me332.launch.py profile:=basic` 启动基础迷宫，使用 `profile:=bonus` 加载中央三级台阶和入口三色球。已在 Gazebo 中从起点抓取蓝球，携球上三级、下三级并导航至终点。终点释放与运输分别判定，详见 [最新验收记录](docs/ME332_交接记录.md)。
+
+- [运行命令与交互测试](docs/ME332_运行与验收.md)
+- [实测路径、球高与夹持偏差](docs/evidence/chain_support/mission_summary.png)
+- [报告草稿](docs/ME332_项目报告_草稿.docx) 和 [PDF 预览](docs/ME332_项目报告_预览.pdf)
 
 - [课程地图、运行命令与实测结果](docs/me332_official_map_run.md)
 - [下阶与终点放球的联调记录](docs/me332_stair_and_goal_placement.md)

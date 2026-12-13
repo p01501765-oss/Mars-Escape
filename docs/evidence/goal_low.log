@@ -1,0 +1,7 @@
+[INFO] [1797100035.361224744] [arm_motion_test]: Vision target blue: [-6.089, -5.81, 0.065]
+[INFO] [1797100059.804764335] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797100094.268075226] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797100114.267805116] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+[INFO] [1797100114.462254439] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-6.169, -5.771, 0.037]
+[INFO] [1797100133.280335823] [arm_motion_test]: GOAL RELEASE: ball bottom 0.001 m above marker
+[INFO] [1797100153.668602524] [arm_motion_test]: GOAL PLACE PASS: blue at [-6.168, -5.771, 0.036], placement error 0.001 m, post-release drift 0.000 m

@@ -1,0 +1,16 @@
+D:\me332-tools\speech0.wav 请把蓝色的小球拿起来跨过台阶送到终点后轻轻放下
+识别结果 deliver_blue
+D:\me332-tools\speech1.wav 小狗过来一下
+识别结果 come
+D:\me332-tools\speech2.wav 先吞下休息一会儿
+识别结果 sit
+D:\me332-tools\speech3.wav 现在站起来吧
+识别结果 up
+D:\me332-tools\speech4.wav 帮我把红色的求抓起来走过楼梯在把它放在地上
+识别结果 deliver_red
+D:\me332-tools\speech5.wav 不要中
+识别结果 stop
+D:\me332-tools\speech6.wav 请你去终点等我
+识别结果 goal
+D:\me332-tools\speech7.wav 拿起绿色的求走过台阶在放下
+识别结果 deliver_green

@@ -1,0 +1,15 @@
+D:\me332-tools\speech1.wav 小狗过来一下
+识别结果 come
+come before [-0.001 -0.     0.25 ] after [0.311 0.005 0.27 ]
+ACTION PASS come
+D:\me332-tools\speech2.wav 先吞下休息一会儿
+识别结果 sit
+sit before [0.311 0.005 0.27 ] after [0.315 0.005 0.12 ]
+ACTION PASS sit
+D:\me332-tools\speech3.wav 现在站起来吧
+识别结果 up
+up before [0.315 0.005 0.12 ] after [0.324 0.005 0.27 ]
+ACTION PASS up
+D:\me332-tools\speech5.wav 不要中
+识别结果 stop
+ACTION PASS stop

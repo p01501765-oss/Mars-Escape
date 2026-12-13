@@ -102,12 +102,59 @@ def solve(local_point, pitch):
     return np.array([yaw, shoulder, elbow, pitch - shoulder - elbow])
 
 
+class LivePose:
+    """Read pose and contact geometry from one Gazebo frame without CLI polling."""
+
+    TOPIC = '/world/default/pose/info'
+
+    def __init__(self):
+        from gz.msgs10.pose_v_pb2 import Pose_V
+        from gz.transport13 import Node
+        self.node = Node()
+        self.latest = None
+        self.node.subscribe(Pose_V, self.TOPIC, self.receive)
+
+    def receive(self, message):
+        self.latest = (monotonic(), {pose.name: pose for pose in message.pose})
+
+    def read(self):
+        deadline = monotonic() + 2.0
+        while monotonic() < deadline:
+            latest = self.latest
+            if latest is not None and monotonic() - latest[0] < .35 and 'mars_escape' in latest[1]:
+                return latest[1]
+            sleep(.02)
+        raise RuntimeError('No recent pose frame on Gazebo transport')
+
+    @staticmethod
+    def pose(scene, name):
+        pose = scene[name]
+        p, q = pose.position, pose.orientation
+        return (np.array([p.x, p.y, p.z]),
+                tf_transformations.quaternion_matrix([q.x, q.y, q.z, q.w])[:3, :3])
+
+    def close(self):
+        self.node.unsubscribe(self.TOPIC)
+
+
 class SampleGrasp(arm.ArmMotionTest):
     def __init__(self):
         super().__init__(arm.configured_joint_order())
+        self.stream = None
         self.last = np.zeros(4)
         self.unloaded_tolerance = .0025
         self.loaded_tolerance = .004
+
+    def live_pose(self, name):
+        if self.stream is None:
+            self.stream = LivePose()
+        return self.stream.pose(self.stream.read(), name)
+
+    def destroy_node(self):
+        if self.stream is not None:
+            self.stream.close()
+            self.stream = None
+        return super().destroy_node()
 
     def wait(self, duration):
         deadline = monotonic() + duration
@@ -115,22 +162,38 @@ class SampleGrasp(arm.ArmMotionTest):
             rclpy.spin_once(self, timeout_sec=.04)
 
     def move_checked(self, goal, finger, gripping=False):
-        delta = max(abs(goal - self.last))
-        for q in np.linspace(self.last, goal, max(2, math.ceil(delta / .025) + 1))[1:]:
-            self.check_command_path()
+        # Smoothstep profile, paced by fresh joint feedback. Only settle at
+        # the endpoint, never dwell on an intermediate free-space sample.
+        distance = max(abs(goal - self.last))
+        # 100 Hz joint states, peak command rates 1.2/1.4 rad/s (URDF limit 1.5).
+        steps = max(1, math.ceil(1.5 * distance / (.012 if gripping else .014)))
+        for index in range(1, steps + 1):
+            if index == 1 or index % 20 == 0:
+                self.check_command_path()
+            t = index / steps
+            q = self.last + (goal - self.last) * (t*t*(3.-2.*t))
             target = dict(zip(JOINTS, q))
             target[arm.FINGER] = finger
-            # Get a new sample after Gazebo queries, which run in wall time.
-            self.wait(.05)
             count = self.feedback_count
-            if monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT:
-                raise RuntimeError('/joint_states is stale before grasp command')
+            if self.feedback_at is None or monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT:
+                self.wait(.05)
+                if self.feedback_at is None or monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT:
+                    raise RuntimeError('Stale arm feedback')
+                count = self.feedback_count
             self.publisher.publish(Float64MultiArray(data=self.command_data(target)))
-            if gripping:
-                arm_target = {name: target[name] for name in JOINTS}
+            arm_target = {name: target[name] for name in JOINTS}
+            if index < steps:
+                deadline = monotonic() + arm.STEP_TIMEOUT
+                while True:
+                    rclpy.spin_once(self, timeout_sec=.04)
+                    if monotonic() - self.feedback_at > arm.FEEDBACK_TIMEOUT or monotonic() > deadline:
+                        raise RuntimeError('Arm tracking timeout')
+                    if self.feedback_count > count and not self.feedback_errors(arm_target, .045):
+                        break
+            elif gripping:
                 self.wait_loaded(arm_target, count)
             else:
-                self.wait_target(target, count, .13, tolerance=self.unloaded_tolerance)
+                self.wait_target(target, count, .09, tolerance=self.unloaded_tolerance)
         self.last = np.array(goal)
 
     def wait_loaded(self, arm_target, previous_count):
@@ -154,7 +217,7 @@ class SampleGrasp(arm.ArmMotionTest):
         raise RuntimeError('Loaded motion did not settle: ' + ('; '.join(errors) or 'finger feedback missing'))
 
     def target_world(self, point, pitch, finger, gripping=False):
-        base, world_from_base = entity_pose(snapshot(), 'mars_escape')
+        base, world_from_base = self.live_pose('mars_escape')
         goal = solve(world_from_base.T @ (point - base), pitch)
         # The maze arrival may be several centimetres from the nominal origin.
         # Interpolate that correction while still rejecting gross pose errors.
@@ -236,11 +299,14 @@ class SampleGrasp(arm.ArmMotionTest):
             raise RuntimeError(f'{color} ball is not held at the gripper: ball {held}, pad {pad}')
 
         if resume:
-            self.wait(.6)
-            if any(name not in self.feedback for name in self.names):
-                raise RuntimeError('Missing arm joint feedback before placement')
+            deadline = monotonic() + 10.0
+            while not all(j in self.feedback for j in self.names):
+                if monotonic() >= deadline:
+                    missing = [j for j in self.names if j not in self.feedback]
+                    raise RuntimeError(f'Missing arm joint feedback before placement: {missing}')
+                rclpy.spin_once(self, timeout_sec=.05)
             measured = {name: self.feedback[name] for name in self.names}
-            self.prepare(measured)
+            self.prepare(measured, loaded=True)
             self.last = np.array([self.feedback[joint] for joint in JOINTS])
         self.unloaded_tolerance = .010
         # Release is verified by the ball pose, with a little allowance for
@@ -251,7 +317,7 @@ class SampleGrasp(arm.ArmMotionTest):
         target = (held.copy() if not move_across_goal and np.linalg.norm(held[:2] - ME332_GOAL) <= .36
                   else base + rotation @ [.17, -.24, 0.])
         settled_z = ME332_GOAL_SURFACE_Z + COURSE_BALL_RADIUS
-        target[2] = settled_z + .004
+        target[2] = settled_z + .0005
         if np.linalg.norm(target[:2] - ME332_GOAL) > ME332_GOAL_RADIUS - .035:
             raise RuntimeError(f'Placement point is outside the ME332 goal region: {target}')
         pitch = COURSE_TOOL_PITCH
@@ -269,15 +335,16 @@ class SampleGrasp(arm.ArmMotionTest):
                 self.target_world(point, pitch, COURSE_BALL_GRIP, True)
         for z in np.linspace(hover[2], tool_target[2], 15)[1:]:
             self.target_world(np.array([*tool_target[:2], z]), pitch, COURSE_BALL_GRIP, True)
-            ball, _ = entity_pose(snapshot(), name)
-            if ball[2] <= settled_z + .006:
+            ball, _ = self.live_pose(name)
+            if ball[2] <= settled_z + .001:
                 break
         ball, _ = entity_pose(snapshot(), name)
         if ball[2] > settled_z + .025 or np.linalg.norm(ball[:2] - target[:2]) > .035:
             raise RuntimeError(f'Ball did not reach the goal marker before release: {ball}')
         self.get_logger().info(f'GOAL RELEASE: ball bottom {(ball[2] - settled_z):.3f} m above marker')
-        for finger in np.linspace(COURSE_BALL_GRIP, OPEN, 7)[1:]:
+        for finger in np.linspace(COURSE_BALL_GRIP, OPEN, 24)[1:]:
             self.move_checked(self.last, finger, True)
+            self.wait(.08)
         self.wait(.4)
         released, _ = entity_pose(snapshot(), name)
         scene = snapshot()

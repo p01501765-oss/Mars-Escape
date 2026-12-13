@@ -64,3 +64,41 @@ ros2 launch mars_robot_description mars_gazebo.launch.py \
 ros2 run mars_robot_description run_stair_demo.py \
   --confirm-course --me332 --timeout 420 --csv /tmp/me332_stairs.csv
 ```
+
+### 2026-12-13 出口平地到终点
+
+原路线要求机器人在出口附近朝南停稳，复测 80 秒仍停在首个路点附近。将首个路点移至通道内的 `(-3.22, -4.68)`，朝向正东，便于接续下一段直行。修改仅在 `--from-stair-exit` 下生效。
+
+两次独立测试从出口平地空载起步，使用 Gazebo 位姿辅助定位。默认伸臂和预设收臂各运行一次。预设收臂试验在隔离环境中将肩、肘、腕的初始位置设为 −1.0、−1.95、1.25 rad，并通过关节反馈确认。出口处现场收臂曾因肩关节未到位停止。下阶后的控制交接和携球行走仍待联测。
+
+| 起始姿态 | 导航用时 | 距终点中心 | 轨迹 |
+| --- | ---: | ---: | --- |
+| 默认伸臂 | 234.2 秒 | 11.0 cm | [CSV](evidence/me332_exit_nav_unfolded_2026-12-13.csv) |
+| 预设收臂 | 137.3 秒 | 12.2 cm | [CSV](evidence/me332_exit_nav_folded_2026-12-13.csv) |
+
+[导航日志](evidence/me332_exit_nav_2026-12-13.log)
+
+![两次出口导航的实测轨迹](evidence/me332_exit_nav_2026-12-13.png)
+
+独立复现默认伸臂试验时，在已加载工作区环境的终端启动仿真。
+
+```bash
+export ROS_DOMAIN_ID=133 ROS_LOCALHOST_ONLY=1
+sim_share=$(ros2 pkg prefix --share quadx_gazebo)
+ros2 launch mars_robot_description mars_gazebo.launch.py \
+  gui:=false spawn_x:=-3.82 spawn_y:=-3.76 spawn_yaw:=3.14159265 \
+  navigation:=true use_amcl:=false ground_truth_localization:=true \
+  goal_tolerance:=0.13 stair_me332:=true \
+  world:="$sim_share/world/me332_course.sdf" map:="$sim_share/maps/me332_course.yaml"
+```
+
+等启动日志出现 `Managed nodes are active`，在第二个终端加载相同环境并填入启动日志显示的分区值。
+
+```bash
+export ROS_DOMAIN_ID=133 ROS_LOCALHOST_ONLY=1
+export GZ_PARTITION='替换为 Gazebo Transport partition 的值'
+ros2 run mars_robot_description run_me332_navigation.py \
+  --from-stair-exit --csv /tmp/me332_exit.csv
+```
+
+接续已有仿真时，沿用该会话的 ROS 域、网络设置和 Gazebo 分区。确认已切回平地控制后，直接执行最后一条导航命令。四个路点均通过并出现 `NAV PASS` 即完成该段。

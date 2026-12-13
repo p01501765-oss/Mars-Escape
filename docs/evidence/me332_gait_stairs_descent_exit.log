@@ -1,0 +1,7 @@
+[WARN] [1797096068.194903323] [arm_motion_test]: Failed getting a result from calling /controller_manager/list_controllers in 3.0. (Attempt 1 of 3.)
+[INFO] [1797096116.919738572] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797096117.035060745] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797096192.243861468] [mars_stair_demo]: DOWN 1: x=1.620, base z=0.475
+[INFO] [1797096211.675929881] [mars_stair_demo]: DOWN 2: x=1.941, base z=0.375
+[INFO] [1797096275.748741146] [mars_stair_demo]: DOWN 3: x=2.420, base z=0.259
+[INFO] [1797096275.900854421] [mars_stair_demo]: STAIR PASS: 3 down; start z=0.555, peak z=0.581, finish x=2.425, z=0.258, descent max |roll|=0.100

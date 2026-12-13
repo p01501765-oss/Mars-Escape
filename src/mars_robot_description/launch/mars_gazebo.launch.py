@@ -162,6 +162,7 @@ def simulation_actions(context):
             'stair_me332': ParameterValue(LaunchConfiguration('stair_me332'), value_type=bool),
             'stair_support_recovery': ParameterValue(
                 LaunchConfiguration('stair_support_recovery'), value_type=bool),
+            'stair_contact_planner': ParameterValue(LaunchConfiguration('stair_contact_planner'), value_type=bool),
             'stair_start_x': ParameterValue(LaunchConfiguration('spawn_x'), value_type=float),
             'stair_start_y': ParameterValue(LaunchConfiguration('spawn_y'), value_type=float),
         }],
@@ -237,6 +238,7 @@ def generate_launch_description():
         DeclareLaunchArgument('stair_static_gait', default_value='false'),
         DeclareLaunchArgument('stair_me332', default_value='false'),
         DeclareLaunchArgument('stair_support_recovery', default_value='false'),
+        DeclareLaunchArgument('stair_contact_planner', default_value='false'),
         DeclareLaunchArgument('cmd_vel_default_gait', default_value='true'),
         DeclareLaunchArgument('navigation', default_value='false'),
         DeclareLaunchArgument('use_amcl', default_value='true'),

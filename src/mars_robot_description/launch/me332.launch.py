@@ -22,6 +22,7 @@ def bringup(context):
             'gui': LaunchConfiguration('gui'),
             'rviz': 'false',
             'navigation': 'true',
+            'trot_stride_scale': '1.22',
             'spawn_yaw': '-1.5707963',
             'goal_tolerance': '0.13',
             'use_amcl': str(localization == 'amcl').lower(),
@@ -29,6 +30,7 @@ def bringup(context):
             'ground_truth_localization': str(localization == 'gazebo').lower(),
             'stair_me332': str(profile == 'bonus').lower(),
             'stair_support_recovery': LaunchConfiguration('stair_support_recovery'),
+            'stair_contact_planner': LaunchConfiguration('stair_contact_planner'),
         }.items(),
     )]
 
@@ -39,5 +41,6 @@ def generate_launch_description():
         DeclareLaunchArgument('localization', default_value='gazebo', choices=['gazebo', 'amcl']),
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('stair_support_recovery', default_value='false', choices=['true', 'false']),
+        DeclareLaunchArgument('stair_contact_planner', default_value='false', choices=['true', 'false']),
         OpaqueFunction(function=bringup),
     ])

@@ -1,0 +1,4 @@
+forward=1.493 m lateral=-0.016 m peak_roll=0.032 rad peak_pitch=0.024 rad
+yaw change=-0.006 rad. Peak foot clearance FR FL RR RL [0.028 0.027 0.032 0.033]
+turn yaw=0.825 rad turn tracking drift=0.004 m
+Planned contact modes FR FL RR RL: [(False, True, True, False), (True, False, False, True), (True, True, True, True)]

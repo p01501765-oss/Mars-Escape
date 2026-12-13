@@ -1,25 +1,24 @@
-# ME332 基础部分：代码现状与验收清单
+# ME332 期末课程设计 V2 验收清单
 
-本表按课程设计 V2 的基础部分整理。TA 的统一 Gazebo 场景尚未提供，因此这里不评判统一场景适配，也不把现有测试场景视为满足课程迷宫要求。代码存在、仓库已有测试记录、当前会话实测是三种不同证据。
+本表按课程 PDF 的评分项组织。分值是课程权重，实测通过的子任务不能直接换算成绩。下列文件均为本地项目的测试证据。部署步骤见[运行与验收](ME332_运行与验收.md)。
 
-| 要求 | 当前代码 | 已有证据 | 仍需完成的验收 |
-|---|---|---|---|
-| ROS 2 Go2 移动底座（10%） | `src/quadx/` 含 Go2 模型、步态控制、里程计和启动文件；整机入口启动四足控制器。 | 2026-12-09 整机空场启动、控制器 active；机械臂测试期间底盘保持站立。 | 实测直行、转弯、停止及里程计，保存视频与日志。 |
-| 自设计机械臂（10%） | `mars_arm_description` 有四个臂关节及三指夹爪，`mars_robot_description` 负责安装与控制。 | 2026-12-09 A–H 动作和完整抓放均在无界面 Gazebo 通过；见 `docs/evidence/` 新日志。 | 连续重复验收；说明原创结构、自由度、关节限位和模型来源，并提交可复现录像。 |
-| Gazebo 部署（15%） | `mars_gazebo.launch.py` 能启动整机；可指定 SDF 世界和出生点。 | 2026-12-09 在 Ubuntu 22.04 WSL 中构建 9 包并启动 Gazebo Sim 8.16.0，三个控制器 active。 | 在本组调试场景实测移动；TA 场景到手后再迁移。 |
-| 自主导航与抓取（20%） | 自制 4×4 Gazebo 迷宫、Nav2 路径点、下视相机橙色目标识别、连续抓放脚本。 | 2026-12-10 单次完整运行 `MISSION PASS`：7 路径点、目标未位移、相机识别、抬升 0.080 m、放置误差 0.000 m；见 `docs/evidence/maze_detect_grasp_2026-12-10.log`。 | 反复运行统计成功率；改为真实定位和目标坐标估计；TA 场景到手后适配并复测。 |
+| 要求 | 当前证据 | 验证边界 |
+|---|---|---|
+| Go2 底座 10% | [直行与转向](evidence/me332_gait_diagonal.log)，直行 1.493 m，横移 0.016 m，转角 0.825 rad | Gazebo 仿真，采用 FR+RL、FL+RR 对角交替 |
+| 自设计机械臂 10% | [结构和限位](arm_validation.md)、[三维工作空间](arm_workspace.md)、[五次独立圆柱抓放](evidence/sample_pick_place_regression_2026-12-13.log) | 四个主动臂关节加三指夹爪。答辩需说明设计来源、逆运动学和实际分工 |
+| 部署 Gazebo 15% | [官方地图配置](me332_official_map_run.md)，整机已在 TA 提供的 Ignition 世界转换场景运行 | ROS 2 Humble、Gazebo Harmonic、gz_ros2_control。Classic 世界未做双版本测试 |
+| 自主移动导航 10% | [官方平地导航](evidence/me332_basic_truth.log)，终点误差约 0.108 m | 使用 Gazebo 真值定位。AMCL 仍有定位偏差，未计为通过 |
+| 自主抓取 10% | [自制迷宫七点导航及抓放](evidence/maze_detect_grasp_2026-12-10.log)、[入口蓝球抓取](evidence/chain_support/mission.log) | 摄像头识别并投影，使用仿真目标真值校验。课程原有 90 mm 目标超出夹爪开口，彩球实验为新增的 30 mm 动态球 |
+| 上下台阶 10% | [同场携球上三下三](evidence/chain_support/mission.log)、[四脚轨迹审查](evidence/chain_support/audit.log) | 每级高 10 cm、普通踏面深 32 cm、宽 85 cm。使用已知几何和 Gazebo 足端反馈。入口有三种颜色的球 |
+| 自然手势 10% | [动态手势规则](../tools/me332_interaction/intent.py)、[仿真动作测量](evidence/interaction2_gazebo.log) | [模拟关键点到 Gazebo 四项动作通过](evidence/gestures_to_gazebo.log)，尚需真人在摄像头前验证 |
+| 自然语音 15% | [离线中文合成音频回归](evidence/voice_synthetic.log)、[任务分发](../src/mars_robot_description/scripts/me332_action.py) | [四条合成语音触发仿真动作](evidence/voice_to_gazebo_retry.log)。已测试中文意图、同音容错和歧义拒绝，需现场麦克风测试 |
+| 书面报告 10% | [Word 草稿](ME332_项目报告_草稿.docx)、[排版预览](ME332_项目报告_预览.pdf) | 采用本机课程实验报告模板。QQ 群期末模板未提供，姓名、学号、成员贡献和个人体会需由本人确认 |
 
-## 本次代码变更的验证边界
+[本轮交接记录与放球结果](ME332_交接记录.md)
 
-- `sample_grasp.py` 现在按已验证的接近路线反向缓降，确认样本返回起始位置后逐步松爪，等待 2 秒检查落点，再撤离到中立姿态。固定圆柱和平地场景已在无界面 Gazebo 单次实测通过，尚未验证位置扰动或连续五次重复。
-- 整机 Launch 可选择世界、出生点和 Nav2 地图。默认仍是空场；`navigation:=true` 仅负责启动导航栈，不等于完成自主任务。
-- WSL 已安装 Gazebo Harmonic 和 Nav2，并从源码编译 Humble/Harmonic 的 `gz_ros2_control`。项目 9 包构建通过；空场启动、机械臂动作、固定圆柱抓放和 Nav2 激活已实测。已有地图与空场不匹配，Nav2 激活不能证明路径执行成功。
+## 复核任务
 
-## 下一轮实际验收顺序
-
-1. 在 Ubuntu 22.04 + ROS 2 Humble + Gazebo 的目标环境运行 `colcon build --symlink-install`，保存完整构建日志和依赖版本。
-2. 空场复测底盘、整机控制器、机械臂 A–H 动作，再运行完整抓放；每次使用全新仿真会话。
-3. 连续五次抓放并记录抬升高度、放置误差、失手和碰撞。只有成功日志、场景录像和实际物体位姿一致时才标记通过。
-4. 在本组调试世界中运行整机 Nav2，检查 `/scan`、`/odom`、`map→odom→base_link`、控制命令和狭道通过。
-5. 加入目标识别／目标坐标来源及任务调度，将导航与抓放合成一次连续任务；记录成功率和失败原因。
-6. TA 场景发布后替换 `world` 和地图并重新做完整验收。
+1. 在 WSL 中执行 `python3 src/quadx/quadx_controller/test/test_stair_descent.py` 检查球形脚底接触、末步姿态和理想逐级落脚。它不能替代 Gazebo 动力学测试。
+2. 用 `python3 tools/check_me332_run.py docs/evidence/chain_support` 读取机身、彩球、夹爪和四脚轨迹，输出实测曲线和每只脚触及的踏面。连续成功需同时检查完整日志中的释放结果。
+3. 执行 `python tools/me332_interaction/test_interaction.py` 核验自然语言和模拟手势轨迹。在本机真人测试时优先用预览模式，确认意图后再在空场开启执行模式。
+4. 若用于课程展示，应保留失败测试与成功测试的区别。报告和复现说明包含仿真真值、模型尺寸及物理步长的假设。

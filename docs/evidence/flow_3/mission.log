@@ -1,0 +1,55 @@
+[INFO] [1797166897.549158906] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797166897.579937869] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797166918.253571369] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.731, y=-3.718
+ALIGNED [-0.8502 -3.5543  0.27  ] -0.0028
+[INFO] [1797166933.115059135] [arm_motion_test]: Vision target blue: [-0.94, -3.361, 0.015]
+[INFO] [1797166938.132378419] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797166944.989626970] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797166952.468656123] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.984 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.984 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.749  -3.7465  0.2698] -0.0069
+Gazebo physics step 2 ms
+[INFO] [1797166975.867612874] [mars_stair_demo]: Stair controller active
+[INFO] [1797166975.869879679] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797166998.229315979] [mars_stair_demo]: UP 1: x=0.120, base z=0.356
+[INFO] [1797167003.578928594] [mars_stair_demo]: UP 2: x=0.445, base z=0.447
+[INFO] [1797167010.422385663] [mars_stair_demo]: UP 3: x=0.767, base z=0.548
+[INFO] [1797167025.902678494] [mars_stair_demo]: TOP: x=1.153, base z=0.556
+[INFO] [1797167051.591575776] [mars_stair_demo]: DOWN 1: x=1.622, base z=0.475
+[INFO] [1797167065.172611610] [mars_stair_demo]: DOWN 2: x=1.943, base z=0.374
+[INFO] [1797167082.818188671] [mars_stair_demo]: DOWN 3: x=2.421, base z=0.322
+[INFO] [1797167088.045641800] [mars_stair_demo]: Navigation controller active
+[INFO] [1797167088.047489384] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.422, z=0.255, descent max |roll|=0.089
+ALIGNED [-3.8102 -3.742   0.2658] -0.0125
+[INFO] [1797167092.392687739] [basic_navigator]: Getting path...
+PLAN: 488 poses to (-6.00, -6.00)
+WAYPOINT 1/4: (-3.22, -4.68)
+[INFO] [1797167092.423136073] [basic_navigator]: Navigating to goal: -3.22 -4.68...
+WAYPOINT 2/4: (-1.02, -4.72)
+[INFO] [1797167126.538324946] [basic_navigator]: Navigating to goal: -1.02 -4.72...
+WAYPOINT 3/4: (-0.13, -5.99)
+[INFO] [1797167144.251816197] [basic_navigator]: Navigating to goal: -0.13 -5.99...
+WAYPOINT 4/4: (-6.0, -6.0)
+[INFO] [1797167167.008146273] [basic_navigator]: Navigating to goal: -6.0 -6.0...
+[INFO] [1797167186.457707505] [basic_navigator]: Canceling current task.
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:389
+NAV FAIL: 
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 196, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 167, in run_chain
+    execute('run_me332_navigation', '--from-stair-exit', '--timeout', 600,
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 108, in execute
+    check_ball(stream, color, writer)
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 68, in check_ball
+    raise RuntimeError(f'Lost ball: {ball}, pad {pad}, distance {gap:.4f}')
+RuntimeError: Lost ball: [-4.98892619 -6.02733596  0.7813657 ], pad [-5.01767831 -6.07072039  0.85310223], distance 0.0886
+[ros2run]: Process exited with failure 1

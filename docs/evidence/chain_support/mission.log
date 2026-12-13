@@ -1,0 +1,57 @@
+[INFO] [1797098884.094439725] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797098884.127417313] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797098914.222532932] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.754, y=-3.724
+ALIGNED [-0.8482 -3.5552  0.2601] -0.0008
+[INFO] [1797098932.325162198] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797098933.545337013] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797098959.949235754] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797098996.790067273] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797099017.991988350] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.985 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.985 -1.    -0.25   0.15 ] ball offset 0.0001
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0001
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7456 -3.7475  0.2699] 0.0042
+Gazebo physics step 2 ms
+[INFO] [1797099096.268743475] [mars_stair_demo]: Stair controller active
+[INFO] [1797099096.271844837] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797099125.848636052] [mars_stair_demo]: UP 1: x=0.120, base z=0.357
+[INFO] [1797099132.850573081] [mars_stair_demo]: UP 2: x=0.447, base z=0.447
+[INFO] [1797099143.987591203] [mars_stair_demo]: UP 3: x=0.764, base z=0.547
+[INFO] [1797099165.046548878] [mars_stair_demo]: TOP: x=1.150, base z=0.556
+[INFO] [1797099201.583542223] [mars_stair_demo]: DOWN 1: x=1.622, base z=0.473
+[INFO] [1797099218.354972592] [mars_stair_demo]: DOWN 2: x=1.941, base z=0.373
+[INFO] [1797099246.279456167] [mars_stair_demo]: DOWN 3: x=2.424, base z=0.323
+[INFO] [1797099249.955308012] [mars_stair_demo]: Navigation controller active
+[INFO] [1797099249.957928852] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.420, z=0.299, descent max |roll|=0.092
+[INFO] [1797099252.353751296] [basic_navigator]: Getting path...
+PLAN: 488 poses to (-6.00, -6.00)
+WAYPOINT 1/4: (-3.22, -4.68)
+[INFO] [1797099252.391645248] [basic_navigator]: Navigating to goal: -3.22 -4.68...
+WAYPOINT 2/4: (-1.02, -4.72)
+[INFO] [1797099278.155933642] [basic_navigator]: Navigating to goal: -1.02 -4.72...
+WAYPOINT 3/4: (-0.13, -5.99)
+[INFO] [1797099297.671648745] [basic_navigator]: Navigating to goal: -0.13 -5.99...
+WAYPOINT 4/4: (-6.0, -6.0)
+[INFO] [1797099322.498116070] [basic_navigator]: Navigating to goal: -6.0 -6.0...
+NAV PASS: goal reached at x=-5.885, y=-5.977
+ALIGNED [-5.9853 -5.9953  0.2909] -0.0033
+Gazebo physics step 1 ms
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0073
+CARRY pose [-0.971 -1.    -0.25   0.15 ] ball offset 0.0074
+CARRY pose [-0.971 -1.     1.5    0.2  ] ball offset 0.0091
+CARRY pose [-0.971  0.032  1.507  0.011] ball offset 0.0091
+Grasp test stopped: Missing arm joint feedback before placement
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/home/ch1z/Mars-Escape/src/mars_robot_description/scripts/run_me332_chain.py", line 188, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/home/ch1z/Mars-Escape/src/mars_robot_description/scripts/run_me332_chain.py", line 166, in run_chain
+    execute('sample_grasp', '--confirm-clear', '--place-at-goal', color)
+  File "/home/ch1z/Mars-Escape/src/mars_robot_description/scripts/run_me332_chain.py", line 112, in execute
+    raise RuntimeError(f'{script} exited with status {proc.returncode}')
+RuntimeError: sample_grasp exited with status 1

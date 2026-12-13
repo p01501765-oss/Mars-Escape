@@ -9,51 +9,15 @@ import threading
 from time import monotonic, sleep
 
 from geometry_msgs.msg import Twist
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64MultiArray, String
 from std_srvs.srv import SetBool
 import rclpy
 from quadx_msgs.msg import RobotFootContact, RobotModeCommand
 import numpy as np
-import tf_transformations
 
-from sample_grasp import JOINTS, SampleGrasp, entity_pose, snapshot
+from sample_grasp import LivePose, JOINTS, SampleGrasp, entity_pose, snapshot
 
 ARM_STOW = np.array([0., -1.0, -1.95, 1.25])
-
-
-class LivePose:
-    """Read pose and contact geometry from one Gazebo frame without CLI polling."""
-
-    TOPIC = '/world/default/pose/info'
-
-    def __init__(self):
-        from gz.msgs10.pose_v_pb2 import Pose_V
-        from gz.transport13 import Node
-        self.node = Node()
-        self.latest = None
-        self.node.subscribe(Pose_V, self.TOPIC, self.receive)
-
-    def receive(self, message):
-        self.latest = (monotonic(), {pose.name: pose for pose in message.pose})
-
-    def read(self):
-        deadline = monotonic() + 2.0
-        while monotonic() < deadline:
-            latest = self.latest
-            if latest is not None and monotonic() - latest[0] < .35 and 'mars_escape' in latest[1]:
-                return latest[1]
-            sleep(.02)
-        raise RuntimeError('No recent pose frame on Gazebo transport')
-
-    @staticmethod
-    def pose(scene, name):
-        pose = scene[name]
-        p, q = pose.position, pose.orientation
-        return (np.array([p.x, p.y, p.z]),
-                tf_transformations.quaternion_matrix([q.x, q.y, q.z, q.w])[:3, :3])
-
-    def close(self):
-        self.node.unsubscribe(self.TOPIC)
 
 
 def stow_arm():
@@ -93,6 +57,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--confirm-course', action='store_true')
     parser.add_argument('--me332', action='store_true', help='Use the official maze stair section')
+    parser.add_argument('--carry', choices=('red', 'green', 'blue'),
+                        help='Verify the folded, loaded arm and preserve its grip during handoff')
     parser.add_argument('--descent-only', action='store_true', help='Start on the official plateau')
     parser.add_argument('--handoff', action='store_true', help='Switch between Nav2 and the official stair controller')
     parser.add_argument('--csv', default='')
@@ -121,6 +87,8 @@ def main():
         if f'name: "{name}"' not in scene:
             parser.error(f'Missing course entity: {name}')
     start, start_rotation = entity_pose(scene, 'mars_escape')
+    if args.carry and not (args.handoff and args.live_pose and args.me332):
+        parser.error('--carry requires --handoff --live-pose --me332')
     if args.descent_only and not args.me332:
         parser.error('--descent-only requires --me332')
     if args.live_pose and not args.me332:
@@ -138,17 +106,32 @@ def main():
     rclpy.init()
     if args.me332:
         try:
-            stow_arm()
+            if args.carry:
+                arm = SampleGrasp()
+                try:
+                    deadline = monotonic() + 8.
+                    while not all(j in arm.feedback for j in JOINTS) and monotonic() < deadline:
+                        arm.wait(.15)
+                    angles = np.array([arm.feedback[name] for name in JOINTS])
+                    if np.max(np.abs(angles - ARM_STOW)) > .025:
+                        raise RuntimeError(f'Loaded arm is not stowed: {angles}')
+                finally:
+                    arm.destroy_node()
+            else:
+                stow_arm()
         except (RuntimeError, KeyError) as error:
             print(f'Arm stow failed: {error}', flush=True)
             rclpy.try_shutdown()
             return 1
     node = rclpy.create_node('mars_stair_demo')
+    faults = []
+    node.create_subscription(String, '/stair/fault', lambda msg: faults.append(msg.data), 1)
     command_topic = '/stair/cmd_vel' if args.me332 else '/cmd_vel'
     publisher = node.create_publisher(Twist, command_topic, 10)
     pose_publisher = node.create_publisher(Twist, '/stair/base_pose', 10)
     geometric_contacts = node.create_publisher(RobotFootContact, '/stair/geometric_contacts', 10)
     foot_clearance = node.create_publisher(Float64MultiArray, '/stair/foot_clearance', 10)
+    foot_positions = node.create_publisher(Float64MultiArray, '/stair/feet', 10)
     mode_publisher = node.create_publisher(RobotModeCommand, '/robot_mode', 10)
     if args.gait == 'CRAWL':
         mode = RobotModeCommand()
@@ -234,23 +217,37 @@ def main():
         read_pose = stream.read if stream else snapshot
         lookup = stream.pose if stream else entity_pose
         while monotonic() < deadline:
+            rclpy.spin_once(node, timeout_sec=0.)
+            if faults:
+                raise RuntimeError(f'Controller stopped: {faults[0]}')
             scene = read_pose()
             position, rotation = lookup(scene, 'mars_escape')
+            if args.carry:
+                from sample_grasp import WRIST_TO_PAD
+                wrist, axes = lookup(scene, 'wrist_link')
+                ball, _ = lookup(scene, 'me332_stair_marker_' + args.carry)
+                pad = position + rotation @ (wrist + axes[:, 0] * WRIST_TO_PAD)
+                if np.linalg.norm(ball - pad) > .035 or ball[2] < .04:
+                    raise RuntimeError('Carried ball left the gripper')
             last_sample[0] = monotonic()
             x, y, z = map(float, position)
             base_pose = Twist()
             base_pose.linear.x, base_pose.linear.y, base_pose.linear.z = x, y, z
+            roll = math.atan2(rotation[2, 1], rotation[2, 2])
+            pitch = math.atan2(-rotation[2, 0], math.hypot(rotation[2, 1], rotation[2, 2]))
+            yaw = math.atan2(rotation[1, 0], rotation[0, 0])
+            base_pose.angular.x = roll
+            base_pose.angular.y = pitch
+            base_pose.angular.z = (math.atan2(-rotation[1, 0], -rotation[0, 0]) if args.me332 else yaw)
             pose_publisher.publish(base_pose)
             if args.me332:
                 feet = official_foot_positions(scene, position, rotation, lookup)
                 clearance = official_foot_clearance(feet)
                 geometric_contacts.publish(RobotFootContact(contacts=[abs(z) <= .004 for z in clearance]))
                 foot_clearance.publish(Float64MultiArray(data=clearance))
+                foot_positions.publish(Float64MultiArray(data=feet.ravel().tolist()))
                 if args.feet_csv:
                     foot_records.append((len(records), *feet.ravel()))
-            roll = math.atan2(rotation[2, 1], rotation[2, 2])
-            pitch = math.atan2(-rotation[2, 0], math.hypot(rotation[2, 1], rotation[2, 2]))
-            yaw = math.atan2(rotation[1, 0], rotation[0, 0])
             records.append((x, y, z, roll, pitch))
             if args.me332:
                 x, y = -1.35 - x, -3.76 - y
@@ -268,7 +265,13 @@ def main():
                 last_progress = (monotonic(), x)
             elif monotonic() - last_progress[0] > 60:
                 raise RuntimeError(f'Robot stuck near x={x:.3f}, base z={z:.3f}')
-            if x >= thresholds[-1][0]:
+            grounded = not args.me332 or (z < .30 and np.all(feet[:, 0] > 2.12) and np.max(np.abs(feet[:, 2])) < .006)
+            if args.handoff and grounded:
+                # Four feet can momentarily touch while still compressed after
+                # the last rear drop. Require a front recovery step before trot.
+                grounded = (z < .275 and feet[:2, 0].max() - feet[2:, 0].max() > .24
+                            and abs(roll) < .10 and abs(pitch) < .10)
+            if x >= thresholds[-1][0] and grounded:
                 if not args.descent_only and highest < start[2] + .22:
                     raise RuntimeError(f'Robot never reached the top: highest z={highest:.3f}')
                 expected_ground_z = start[2] - (.30 if args.descent_only else 0.)

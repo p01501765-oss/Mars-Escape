@@ -1,0 +1,9 @@
+come before [-0.001 -0.     0.25 ] after [0.31  0.014 0.27 ]
+ACTION PASS come
+away before [0.31  0.014 0.27 ] after [0.009 0.021 0.27 ]
+ACTION PASS away
+sit before [0.008 0.021 0.27 ] after [0.013 0.021 0.12 ]
+ACTION PASS sit
+up before [0.012 0.021 0.12 ] after [0.021 0.021 0.27 ]
+ACTION PASS up
+ACTION PASS stop

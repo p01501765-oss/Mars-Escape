@@ -1,0 +1,40 @@
+[INFO] [1797164452.763827352] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797164452.798205701] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797164474.075542422] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.746, y=-3.727
+ALIGNED [-0.8512 -3.5522  0.2653] -0.0098
+[INFO] [1797164489.717701668] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797164488.892039123] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797164493.873283936] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797164500.690158360] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797164510.084983206] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.991 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.991 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7448 -3.7458  0.27  ] -0.0148
+Gazebo physics step 2 ms
+[INFO] [1797164533.058935902] [mars_stair_demo]: Stair controller active
+[INFO] [1797164533.060639366] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797164557.523401421] [mars_stair_demo]: UP 1: x=0.120, base z=0.361
+[INFO] [1797164563.652216368] [mars_stair_demo]: UP 2: x=0.447, base z=0.448
+[INFO] [1797164573.590958301] [mars_stair_demo]: UP 3: x=0.762, base z=0.548
+[INFO] [1797164591.632831907] [mars_stair_demo]: TOP: x=1.153, base z=0.556
+[INFO] [1797164626.192775268] [mars_stair_demo]: DOWN 1: x=1.620, base z=0.472
+[INFO] [1797164642.966769728] [mars_stair_demo]: DOWN 2: x=1.944, base z=0.374
+[INFO] [1797164666.608290075] [mars_stair_demo]: DOWN 3: x=2.422, base z=0.322
+[INFO] [1797164672.924597422] [mars_stair_demo]: Navigation controller active
+[INFO] [1797164672.926840322] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.421, z=0.255, descent max |roll|=0.090
+ALIGNED [-3.7902 -3.7475  0.2598] 0.0085
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/tmp/motionV2/run_me332_chain.py", line 195, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/tmp/motionV2/run_me332_chain.py", line 163, in run_chain
+    align(stream, node, -3.77, -3.76, yaw=-math.pi/2, tolerance=.065)
+  File "/tmp/motionV2/run_me332_chain.py", line 47, in align
+    raise RuntimeError(f'Alignment timeout at {base}, error {dx}, {dy}, {angle}')
+RuntimeError: Alignment timeout at [-3.82162646 -3.6868685   0.26411869], error -0.034291509372605083, 0.08268083036778465, 1.3492556172584012

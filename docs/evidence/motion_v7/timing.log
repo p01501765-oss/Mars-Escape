@@ -1,0 +1,7 @@
+Stage                                  baseline     trial   change
+Vision to confirmed pickup               84.45s    21.19s   -74.9%
+Stair control to third riser             47.72s    40.53s   -15.1%
+Stair control to navigation             153.69s   139.87s    -9.0%
+Navigation approach                      39.00s    29.88s   -23.4%
+Navigation exit                         104.47s        --       --
+Stage timings only. Use check_me332_run.py --full to verify completion.

@@ -1,0 +1,19 @@
+test_loaded_close (__main__.TestMotion) ... ok
+test_profile (__main__.TestMotion) ... ok
+test_stale_feedback (__main__.TestMotion) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.006s
+
+OK
+test_edge_contact (__main__.TestDescent) ... ok
+test_exit_keeps_last_knee_clear (__main__.TestDescent) ... ok
+test_ideal_transfers (__main__.TestDescent) ... ok
+test_platform_diagonal_contact (__main__.TestDescent) ... ok
+test_rear_contact_does_not_lift_front (__main__.TestDescent) ... ok
+test_split_level_residual_contact (__main__.TestDescent) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.435s
+
+OK

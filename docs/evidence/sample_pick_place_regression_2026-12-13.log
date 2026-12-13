@@ -1,0 +1,81 @@
+Mars V4.1 reference-cylinder pick-and-place regression, 2026-12-13 (Asia/Shanghai)
+Base commit: d5d2c56. Tested with the following local source changes:
+src/mars_robot_description/launch/mars_gazebo.launch.py
+src/mars_robot_description/launch/me332.launch.py
+src/mars_robot_description/scripts/run_stair_demo.py
+src/quadx/quadx_controller/scripts/RobotController/StairGait.py
+src/quadx/quadx_controller/scripts/RobotController/TrotGaitController.py
+src/quadx/quadx_controller/scripts/robot_controller_gazebo.py
+
+Ubuntu 22.04 WSL, ROS 2 Humble, Gazebo Harmonic / Gazebo Sim 8.16.0 (headless).
+colcon build --symlink-install --parallel-workers 4: 9 packages finished.
+Default empty world and spawn pose; stationary Go2; reference cylinder diameter 26 mm, height 55 mm, mass 15 g.
+Each trial launched a fresh Gazebo world with an isolated ROS domain and Gazebo Transport partition.
+Trials 1/2 and 3/4 ran in pairs. Trial 5 ran after the first four.
+Launch: ros2 launch mars_robot_description mars_gazebo.launch.py gui:=false
+Test: ros2 run mars_robot_description sample_grasp.py --confirm-clear
+Two preliminary invocations started before the arm controller was active and performed no grasp. The launcher wait was corrected before trials 1–5.
+
+Completed grab, lift, two-second hold, release and retract: 5/5
+Trial 1 PASS
+Trial 2 PASS
+Trial 3 PASS
+Trial 4 PASS
+Trial 5 PASS
+
+Trial 1 log
+[INFO] [1797094933.421687563] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1797094933.422019635] [ros_gz_sim]: OK creation of entity.
+[INFO] [1797094934.597400881] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1797095012.788451785] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1797095032.635658010] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1797095052.207898183] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1797095052.209631184] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1797095075.274249232] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1797095183.555844823] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m
+
+Trial 2 log
+[WARN] [1797094941.233273218] [arm_motion_test]: Failed getting a result from calling /controller_manager/list_controllers in 3.0. (Attempt 1 of 3.)
+[WARN] [1797094944.236273134] [arm_motion_test]: Failed getting a result from calling /controller_manager/list_controllers in 3.0. (Attempt 2 of 3.)
+[INFO] [1797094946.636793490] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1797094946.637055863] [ros_gz_sim]: OK creation of entity.
+[INFO] [1797094947.731684803] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1797095024.969011093] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1797095043.114633849] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1797095065.570415968] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1797095065.572074176] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1797095090.484192081] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1797095197.370048764] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m
+
+Trial 3 log
+[INFO] [1797095222.863128466] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1797095222.863422016] [ros_gz_sim]: OK creation of entity.
+[INFO] [1797095224.222647938] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1797095306.452992371] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1797095325.861842421] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1797095344.065324675] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.001 m)
+[INFO] [1797095344.066184108] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1797095367.865513250] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1797095465.827416439] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.001 m
+
+Trial 4 log
+[INFO] [1797095226.919175151] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1797095226.919572353] [ros_gz_sim]: OK creation of entity.
+[INFO] [1797095228.169416938] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1797095307.741408448] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1797095325.395146704] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1797095344.119138215] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1797095344.120308254] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1797095367.761952525] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1797095464.288367463] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m
+
+Trial 5 log
+[INFO] [1797095488.542789232] [ros_gz_sim]: Requested creation of entity.
+[INFO] [1797095488.543138574] [ros_gz_sim]: OK creation of entity.
+[INFO] [1797095489.836338692] [arm_motion_test]: Turn at full height, then move to the screened hover pose
+[INFO] [1797095547.936359338] [arm_motion_test]: Align to the sample in Gazebo world coordinates and descend
+[INFO] [1797095561.674249982] [arm_motion_test]: Close the three fingers and lift without attaching the sample
+[INFO] [1797095576.372344932] [arm_motion_test]: PASS: sample held 0.080 m above its initial height after 2 s (horizontal drift 0.000 m)
+[INFO] [1797095576.372906298] [arm_motion_test]: Lower the held sample to its original position
+[INFO] [1797095591.147555005] [arm_motion_test]: Open the gripper, verify placement, and retract
+[INFO] [1797095657.995649534] [arm_motion_test]: PASS: sample placed and arm retracted; height error 0.000 m, horizontal error 0.000 m

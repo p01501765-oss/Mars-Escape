@@ -10,6 +10,12 @@ from .PIDController import PID_controller
 from geometry_msgs.msg import Twist
 from quadx_msgs.msg import RobotFootContact
 
+
+# RobotVelocity uses the joystick-compatible scale. Convert it to physical
+# ground speed before integrating a planted foot in the body frame.
+FLAT_VELOCITY_SCALE = 10.0
+
+
 class TrotGaitController(GaitController):
     def __init__(self, node, default_stance, stance_time, swing_time, time_step, use_imu):
         self.node = node  
@@ -27,17 +33,26 @@ class TrotGaitController(GaitController):
         
         
         self.stair_single_leg = node.declare_parameter('stair_single_leg', False).value
+        self.flat_trot = not (self.stair_single_leg or self.stair_terrain_feedback)
+        self.swing_start = np.zeros((3, 4))
         if self.stair_single_leg:
             # Keep three supporting feet during each stair swing.
             contact_phases = np.array([[0, 1, 1, 1],
                                        [1, 1, 0, 1],
                                        [1, 1, 1, 0],
                                        [1, 0, 1, 1]])
-        else:
+        elif self.stair_terrain_feedback:
             contact_phases = np.array([[1, 1, 1, 0],
                                        [1, 0, 1, 1],
                                        [1, 0, 1, 1],
                                        [1, 1, 1, 0]])
+        else:
+            # Each row is a phase in FR, FL, RR, RL order. The scheduler
+            # stores legs in rows, so transpose the table at its boundary.
+            contact_phases = np.array([[1, 1, 1, 1],
+                                       [1, 0, 0, 1],
+                                       [1, 1, 1, 1],
+                                       [0, 1, 1, 0]]).T
 
         z_error_constant = 0.02  # This constant determines how fast we move
                                  # toward the goal in the z direction
@@ -142,7 +157,9 @@ class TrotGaitController(GaitController):
             new_foot_locations = np.zeros((3, 4))
             for leg_index in range(4):
                 contact_mode = contact_modes[leg_index]
-                if contact_mode == 1:
+                if self.flat_trot:
+                    new_location = self.flat_foot_location(leg_index, contact_mode, state, command)
+                elif contact_mode == 1:
                     new_location = self.stanceController.next_foot_location(leg_index, state, command)
                 else:
                     swing_proportion = float(self.subphase_ticks(state.ticks)) / float(self.swing_ticks)
@@ -185,7 +202,7 @@ class TrotGaitController(GaitController):
                 new_foot_locations[:, leg_index] = new_location
 
             # Compensation for roll and pitch
-            if self.use_imu:
+            if self.use_imu and not self.flat_trot:
                 compensation = self.pid_controller.run(state.imu_roll, state.imu_pitch)
                 roll_compensation = -compensation[0]
                 pitch_compensation = -compensation[1]
@@ -206,10 +223,44 @@ class TrotGaitController(GaitController):
             
             return temp
 
+    def flat_foot_location(self, leg, planted, state, command):
+        dt = self.time_step
+        yaw = command.yaw_rate[2]
+        scale = self.swingController.stride_scale
+        if scale > 1.:
+            # Keep the nominal stance for tight turns and lateral alignment.
+            straight = np.clip(1. - abs(yaw) / .25, 0., 1.)
+            scale = 1. + (scale - 1.) * straight
+        velocity = command.velocity * FLAT_VELOCITY_SCALE * scale
+        current = state.foot_locations[:, leg]
+        if planted:
+            foot = rotz(-yaw * dt) @ current
+            foot[:2] -= velocity[:2] * dt
+            foot[2] = command.robot_height
+            return foot
+
+        tick = self.subphase_ticks(state.ticks)
+        if tick == 0:
+            self.swing_start[:, leg] = current
+        phase = (tick + 1) / self.swing_ticks
+        blend = phase * phase * (3.0 - 2.0 * phase)
+        half_stance = (self.phase_length - self.swing_ticks) * dt / 2.0
+        landing = rotz(yaw * half_stance) @ self.default_stance[:, leg]
+        landing[:2] += velocity[:2] * half_stance
+        foot = self.swing_start[:, leg] + blend * (landing - self.swing_start[:, leg])
+        lift = 16.0 * phase**2 * (1.0 - phase)**2
+        foot[2] = command.robot_height + self.swingController.z_leg_lift * lift
+        return foot
+
     def run(self, state, command):
         state.foot_locations = self.step(state, command)
         state.robot_height = command.robot_height
 
+        if self.flat_trot and self.use_imu and self.trotNeeded:
+            # Apply body attitude to the command only. The stored trajectory
+            # remains level so compensation cannot accumulate each tick.
+            roll, pitch = np.clip(.35 * np.array([state.imu_roll, state.imu_pitch]), -.12, .12)
+            return rotxyz(roll, pitch, 0.0).T @ state.foot_locations
         return state.foot_locations
 
 class TrotSwingController:

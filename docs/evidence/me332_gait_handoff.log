@@ -1,0 +1,10 @@
+[WARN] [1797092912.606162192] [arm_motion_test]: Failed getting a result from calling /controller_manager/list_controllers in 3.0. (Attempt 1 of 3.)
+[INFO] [1797092960.200155106] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797092962.358993991] [mars_stair_demo]: Stair controller active
+[INFO] [1797092962.362910003] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797093052.339167591] [mars_stair_demo]: UP 1: x=0.129, base z=0.357
+[INFO] [1797093067.944693288] [mars_stair_demo]: UP 2: x=0.445, base z=0.421
+[INFO] [1797093088.422895580] [mars_stair_demo]: UP 3: x=0.761, base z=0.520
+[INFO] [1797093121.499413017] [mars_stair_demo]: TOP: x=1.151, base z=0.556
+Stair test failed: Robot stuck near x=1.215, base z=0.565
+[ros2run]: Process exited with failure 1

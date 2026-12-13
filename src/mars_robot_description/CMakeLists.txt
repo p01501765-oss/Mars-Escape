@@ -16,6 +16,8 @@ install(PROGRAMS
   scripts/run_mission_demo.py
   scripts/run_stair_demo.py
   scripts/run_me332_navigation.py
+  scripts/run_me332_chain.py
+  scripts/me332_action.py
   scripts/target_detection.py
   scripts/sim_localization.py
   scripts/start_controllers.py

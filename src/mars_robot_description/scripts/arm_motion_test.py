@@ -159,7 +159,7 @@ class ArmMotionTest(Node):
         if self.count_publishers(COMMAND_TOPIC) != 1:
             raise RuntimeError(f'Another publisher is using {COMMAND_TOPIC}; stop it before testing')
 
-    def prepare(self, neutral):
+    def prepare(self, neutral, *, loaded=False):
         response = list_controllers(self, '/controller_manager', service_timeout=8.0, call_timeout=3.0)
         states = {controller.name: controller.state for controller in response.controller}
         for name in ('arm_controller', 'joint_state_broadcaster'):
@@ -181,9 +181,16 @@ class ArmMotionTest(Node):
                 last_error = str(error)
                 continue
             self.limits = read_limits(self.description, self.names)
-            errors = self.feedback_errors(
-                dict(neutral, **dict.fromkeys(FOLLOWERS, neutral[FINGER])), START_TOLERANCE
-            )
+            expected = dict(neutral, **dict.fromkeys(FOLLOWERS, neutral[FINGER]))
+            if loaded:
+                # Contact can stop the three fingers at different angles.
+                for joint in (FINGER, *FOLLOWERS):
+                    value = self.feedback.get(joint, math.nan)
+                    low, high = self.limits[joint]
+                    if not low <= value <= high:
+                        raise RuntimeError(f'Invalid loaded feedback {joint}: {value}')
+                    expected[joint] = value
+            errors = self.feedback_errors(expected, START_TOLERANCE)
             if errors:
                 raise RuntimeError('Start near the verified neutral pose with fingers open: ' + '; '.join(errors))
             return

@@ -1,0 +1,6 @@
+Grasp test stopped: Start near the verified neutral pose with fingers open: finger_joint_3: measured 0.0766, expected 0.0510 rad
+[ros2run]: Process exited with failure 1
+[INFO] [1797099511.419892304] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-6.077, -5.804, 0.04]
+[INFO] [1797099519.085652741] [arm_motion_test]: GOAL RELEASE: ball bottom 0.004 m above marker
+Grasp test stopped: Goal placement did not settle: [-6.04290399 -5.85312801  0.03599999], drift 0.053 m
+[ros2run]: Process exited with failure 1

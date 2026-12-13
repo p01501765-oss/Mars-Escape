@@ -1,0 +1,6 @@
+[INFO] [1797100292.010971327] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797100292.086422398] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797100348.445781426] [mars_stair_demo]: DOWN 1: x=1.623, base z=0.476
+[INFO] [1797100362.679991071] [mars_stair_demo]: DOWN 2: x=1.943, base z=0.375
+[INFO] [1797100390.568629430] [mars_stair_demo]: DOWN 3: x=2.423, base z=0.323
+[INFO] [1797100395.745670446] [mars_stair_demo]: STAIR PASS: 3 down; start z=0.550, peak z=0.581, finish x=2.421, z=0.255, descent max |roll|=0.082

@@ -3,13 +3,13 @@
 import rclpy
 import numpy as np
 from rclpy.node import Node
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64MultiArray, String
 from std_srvs.srv import SetBool
 from geometry_msgs.msg import Twist
 from InverseKinematics import robot_IK
 from RobotController import RobotController
-from RobotController.StairGait import StairGait
-from RoboticsUtilities.Transformations import rotxyz
+from RobotController.StairGait import StairDescent, StairGait
+from RoboticsUtilities.Transformations import rotx, roty, rotz, rotxyz
 from quadx_msgs.msg import RobotFootContact
 
 USE_IMU = True
@@ -40,18 +40,25 @@ class RobotControllerNode(Node):
         
         self.robot = RobotController.Robot(self, body, legs, USE_IMU, self.robot_id)
         self.inverseKinematics = robot_IK.InverseKinematics(body, legs)
+        # The xacro hip centers are at (+/-0.1934, +/-0.0465). Using the
+        # nominal torso length adds 5.3 mm per foot each time we re-anchor.
+        self.descent_ik = robot_IK.InverseKinematics([2 * .1934, 2 * .0465], legs)
         self.stair_gait = None
+        self.stair_descent = None
+        self.stair_feet = None
         self.stair_contacts = None
         self.stair_geometric_contacts = None
         self.stair_measured_x = None
         self.stair_measured_y = None
         self.stair_measured_z = None
         self.stair_fault_reported = False
+        self.stair_fault_pub = self.create_publisher(String, '/stair/fault', 1)
         self.stair_pose_at = None
         self.stair_velocity_at = None
         self.stair_forward = False
         self.stair_me332 = self.declare_parameter('stair_me332', False).value
         self.stair_support_recovery = self.declare_parameter('stair_support_recovery', False).value
+        self.stair_contact_planner = self.declare_parameter('stair_contact_planner', False).value
         self.stair_clearance = None
         self.stair_support_extension = np.zeros(4)
         self.stair_support_loss_at = None
@@ -71,9 +78,11 @@ class RobotControllerNode(Node):
                 self.create_subscription(RobotFootContact, '/stair/geometric_contacts',
                                          self.on_stair_geometric_contacts, 10)
                 self.create_subscription(Twist, '/stair/cmd_vel', self.on_stair_velocity, 10)
-                if self.stair_support_recovery:
+                if self.stair_support_recovery or self.stair_contact_planner:
                     self.create_subscription(Float64MultiArray, '/stair/foot_clearance',
                                              self.on_stair_clearance, 10)
+                if self.stair_contact_planner:
+                    self.create_subscription(Float64MultiArray, '/stair/feet', self.on_stair_feet, 10)
                 self.create_service(SetBool, '/stair/active', self.set_stair_control)
 
         
@@ -94,6 +103,7 @@ class RobotControllerNode(Node):
             self.stair_measured_x = -1.35 - self.stair_measured_x
             self.stair_measured_y = -3.76 - self.stair_measured_y
         self.stair_measured_z = msg.linear.z
+        self.stair_rotation = rotz(msg.angular.z) @ roty(msg.angular.y) @ rotx(msg.angular.x)
 
     def on_stair_velocity(self, msg):
         self.stair_velocity_at = self.get_clock().now()
@@ -102,6 +112,26 @@ class RobotControllerNode(Node):
     def on_stair_clearance(self, msg):
         if len(msg.data) == 4 and np.isfinite(msg.data).all():
             self.stair_clearance = (self.get_clock().now(), np.array(msg.data))
+
+    def on_stair_feet(self, msg):
+        if len(msg.data) == 12 and np.isfinite(msg.data).all():
+            self.stair_feet = (self.get_clock().now(), np.array(msg.data).reshape(4, 3))
+
+    def descent_feet(self, moving):
+        if not self.stair_contact_planner or self.stair_feet is None:
+            return None
+        now = self.get_clock().now()
+        stamp, feet = self.stair_feet
+        if (now - stamp).nanoseconds > 300_000_000:
+            return None
+        if (self.stair_descent is None and moving and self.stair_gait.tick == 0
+                and self.stair_measured_x >= self.stair_gait.descent_start - .46):
+            heights = np.asarray(self.stair_gait.LEVELS)[np.searchsorted(self.stair_gait.EDGES, feet[:, 0])]
+            if np.max(np.abs(feet[:, 2] - heights)) < .009:
+                body = (self.stair_measured_x, self.stair_measured_y, self.stair_measured_z)
+                self.stair_descent = StairDescent(self.stair_gait.EDGES, feet, body, self.descent_ik)
+                self.get_logger().info('STAIR DESCENT: starting from four measured contacts')
+        return feet
 
     def update_stair_support(self, moving):
         """Pause a descent swing while an intended support foot is airborne."""
@@ -158,6 +188,7 @@ class RobotControllerNode(Node):
                 response.message = 'Navigation can resume after the robot returns upright to the exit floor'
                 return response
             self.stair_gait = None
+            self.stair_descent = None
             self.robot.command.velocity[:] = 0.
             self.robot.command.yaw_rate[:] = 0.
             self.robot.state.ticks = 0
@@ -199,12 +230,27 @@ class RobotControllerNode(Node):
                           and (now - self.stair_velocity_at).nanoseconds < 500_000_000
                           and self.stair_pose_at is not None
                           and (now - self.stair_pose_at).nanoseconds < 1_000_000_000)
-            moving = self.update_stair_support(moving)
-            leg_positions = self.stair_gait.step(
-                moving, contacts,
-                self.stair_measured_x, self.stair_measured_y)
-            if self.stair_gait.fault and not self.stair_fault_reported:
-                self.get_logger().error(self.stair_gait.fault)
+            feet = self.descent_feet(moving)
+            if self.stair_descent is None:
+                moving = self.update_stair_support(moving)
+                leg_positions = self.stair_gait.step(
+                    moving, contacts, self.stair_measured_x, self.stair_measured_y)
+                fault = self.stair_gait.fault
+            else:
+                body = np.array([self.stair_measured_x, self.stair_measured_y, self.stair_measured_z])
+                previous_tick, swing = self.stair_descent.tick, self.stair_descent.leg
+                leg_positions = self.stair_descent.step(moving, feet, body, self.stair_rotation)
+                if previous_tick == self.stair_descent.SHIFT_TICKS and self.stair_descent.tick == previous_tick + 1:
+                    target = self.stair_descent.target
+                    self.get_logger().info(f'STAIR SWING: foot {swing}, body {body.round(3).tolist()}, '
+                                           f'target {target.round(3).tolist()}')
+                if previous_tick and self.stair_descent.tick == 0:
+                    leg = ('FR', 'FL', 'RR', 'RL')[swing]
+                    self.get_logger().info(f'STAIR TOUCHDOWN: {leg} at {feet[swing].round(3).tolist()}')
+                fault = self.stair_descent.fault
+            if fault and not self.stair_fault_reported:
+                self.get_logger().error(fault)
+                self.stair_fault_pub.publish(String(data=fault))
                 self.stair_fault_reported = True
 
         dx = self.robot.state.body_local_position[0]
@@ -215,7 +261,9 @@ class RobotControllerNode(Node):
         pitch = self.robot.state.body_local_orientation[1]
         yaw = self.robot.state.body_local_orientation[2]
         drop_leg = None
-        if (self.stair_gait is not None and self.stair_measured_x is not None
+        if self.stair_descent is not None and self.stair_descent.tick > self.stair_descent.SHIFT_TICKS:
+            drop_leg = self.stair_descent.leg
+        if (self.stair_gait is not None and self.stair_descent is None and self.stair_measured_x is not None
                 and (self.stair_me332 or self.stair_gait.near_descent(self.stair_measured_x))):
             leg = self.stair_gait.swing_leg
             if self.stair_gait.near_descent(self.stair_measured_x):
@@ -243,7 +291,8 @@ class RobotControllerNode(Node):
 
         try:
             
-            joint_angles = self.inverseKinematics.inverse_kinematics(
+            ik = self.descent_ik if self.stair_descent is not None else self.inverseKinematics
+            joint_angles = ik.inverse_kinematics(
                 leg_positions, dx, dy, dz, roll, pitch, yaw, limit_knee_for=drop_leg)
 
             

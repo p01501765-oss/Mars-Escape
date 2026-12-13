@@ -1,0 +1,39 @@
+[INFO] [1797166659.975408876] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797166660.004946928] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797166681.556447394] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.751, y=-3.715
+ALIGNED [-0.8513 -3.5513  0.2682] -0.0031
+[INFO] [1797166696.630433005] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797166701.700084703] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797166708.656995985] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797166718.033914942] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+CARRY pose [-0.986 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.986 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7408 -3.7525  0.2685] -0.0068
+Gazebo physics step 2 ms
+[INFO] [1797166741.394819404] [mars_stair_demo]: Stair controller active
+[INFO] [1797166741.397573863] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797166762.347089291] [mars_stair_demo]: UP 1: x=0.121, base z=0.362
+[INFO] [1797166767.588907408] [mars_stair_demo]: UP 2: x=0.442, base z=0.447
+[INFO] [1797166776.122839298] [mars_stair_demo]: UP 3: x=0.765, base z=0.548
+[INFO] [1797166790.178869212] [mars_stair_demo]: TOP: x=1.153, base z=0.556
+[INFO] [1797166817.465450874] [mars_stair_demo]: DOWN 1: x=1.620, base z=0.475
+[INFO] [1797166829.523914082] [mars_stair_demo]: DOWN 2: x=1.945, base z=0.374
+[INFO] [1797166849.138202205] [mars_stair_demo]: DOWN 3: x=2.426, base z=0.323
+[INFO] [1797166852.280757964] [mars_stair_demo]: Navigation controller active
+[INFO] [1797166852.282562610] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.423, z=0.300, descent max |roll|=0.093
+Gazebo physics step 1 ms
+Traceback (most recent call last):
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 196, in <module>
+    run_chain(args.out, args.resume, args.fast, args.color, args.pick_only)
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 164, in run_chain
+    align(stream, node, -3.79, -3.76, tolerance=.045, load=(color, writer))
+  File "/home/ch1z/Mars-Escape/install/mars_robot_description/lib/mars_robot_description/run_me332_chain.py", line 35, in align
+    raise RuntimeError(f'Outside alignment range: {base}')
+RuntimeError: Outside alignment range: [-3.85385569 -3.70316065  0.25929692]
+[ros2run]: Process exited with failure 1

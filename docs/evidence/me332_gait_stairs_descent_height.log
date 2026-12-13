@@ -1,0 +1,4 @@
+[INFO] [1797093522.365854007] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+[INFO] [1797093522.456741566] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+Stair test failed: Robot stuck near x=1.108, base z=0.517
+[ros2run]: Process exited with failure 1
