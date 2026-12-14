@@ -1,0 +1,52 @@
+~/me332_runs/gesture_qJGfSC
+READY come away up sit pick ascend
+BUSY pick
+[INFO] [1797239283.342797165] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797239283.371039802] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797239307.231288962] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.744, y=-3.701
+ALIGNED [-0.8504 -3.5541  0.2694] -0.0009
+[INFO] [1797239320.647242063] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797239322.970382299] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797239328.181308075] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797239335.061085842] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797239345.823086811] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+READY ascend place
+BUSY ascend
+CARRY pose [-0.987 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.987 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7425 -3.7518  0.269 ] 0.0032
+Gazebo physics step 2 ms
+[INFO] [1797239372.218124410] [mars_stair_demo]: Stair controller active
+[INFO] [1797239372.219778481] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797239394.520574305] [mars_stair_demo]: UP 1: x=0.121, base z=0.362
+[INFO] [1797239399.742039705] [mars_stair_demo]: UP 2: x=0.443, base z=0.447
+[INFO] [1797239409.379384693] [mars_stair_demo]: UP 3: x=0.766, base z=0.548
+Summit pause requested at [-2.3596638  -3.73587162  0.57279517]
+READY descend
+BUSY descend
+[INFO] [1797239430.099561890] [mars_stair_demo]: TOP: x=1.154, base z=0.556
+[INFO] [1797239458.575385127] [mars_stair_demo]: DOWN 1: x=1.621, base z=0.475
+[INFO] [1797239473.394727264] [mars_stair_demo]: DOWN 2: x=1.943, base z=0.374
+[INFO] [1797239494.778968215] [mars_stair_demo]: DOWN 3: x=2.421, base z=0.322
+[INFO] [1797239499.960095616] [mars_stair_demo]: Navigation controller active
+[INFO] [1797239499.961811165] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.420, z=0.255, descent max |roll|=0.094
+Gazebo physics step 1 ms
+READY place
+BUSY place
+ALIGNED [-3.8237 -3.7466  0.2645] 0.013
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0005
+CARRY pose [-0.971 -1.    -0.25   0.15 ] ball offset 0.0005
+CARRY pose [-0.971 -1.     1.5    0.2  ] ball offset 0.0003
+CARRY pose [-0.971  0.032  1.507  0.011] ball offset 0.0003
+Local placement on floor near [-3.82660542 -3.74678401  0.2699994 ]
+[INFO] [1797239521.581701044] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-3.914, -3.555, 0.016]
+[INFO] [1797239524.338274276] [arm_motion_test]: GOAL RELEASE: ball bottom 0.001 m above marker
+[INFO] [1797239534.596730518] [arm_motion_test]: GOAL PLACE PASS: blue at [-3.912, -3.562, 0.015], placement error 0.007 m, post-release drift 0.005 m
+DONE
+READY

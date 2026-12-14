@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ME332 · 机器狗手势表</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:28px;color:#123440;background:#f3f7f6;font:16px/1.55 "Microsoft YaHei",sans-serif}
+header,footer{padding:12px 4px}h1{font-size:30px;margin:4px 0}p{margin:6px 0}small,code{font:600 14px Consolas,monospace;color:#006957}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+article{display:grid;grid-template-columns:118px 1fr;align-items:center;padding:18px 14px;background:white;border:1px solid #c9dedb;border-radius:12px;break-inside:avoid}
+h2{font-size:21px;margin:0}code{margin-left:10px}article p{font-size:15px}svg{width:106px}path{stroke:#087964;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}circle{fill:#e4872b}strong{color:#006957}
+@media(max-width:750px){main{grid-template-columns:1fr}body{padding:12px}}
+@media print{body{background:white;padding:0}main{grid-template-columns:1fr 1fr}article{grid-template-columns:90px 1fr;padding:10px}svg{width:80px}}
+</style>
+<header><small>ME332 &nbsp; / &nbsp; GAZEBO</small>
+<h1>机器狗自然手势表</h1>
+<p>看到 <strong>Show one hand</strong> 后伸入一只手，保持起始姿势。等 <strong>MOVE</strong> 出现，用约 1 秒完成动作。每次做完移开手半秒。</p>
+</header>
+<main id="cards"></main>
+<footer><strong>带球演示</strong>　取球 → 上楼梯 → 下楼梯 → 放球<br>
+<strong>短演示</strong>　蹲下 → 站起来 → 走来 → 走去 → 取球 → 放球
+<p>橙点表示动作起点。斜向动作也可以向左做。仿真只接受 READY 所列动作。走来和走去以机身朝向为准。</p></footer>
+<script>
+const items=[
+['走来','come','四指向掌心勾回再展开，连续两次，最后张开。','M15 24 Q15 70 36 70 T57 24 M57 24 Q57 70 78 70 T99 24','M90 33L99 24L106 35',15,24],
+['走去','away','像挥手道别一样，张掌左右挥动，往返约两次。','M18 38 H96 M96 58 H18','M84 28L96 38L84 48 M30 48L18 58L30 68',18,38],
+['左转 90°','left','张掌向画面左侧水平扫一次，停住，不要回摆。','M98 48H12','M25 35L12 48L25 61',98,48],
+['右转 90°','right','张掌向画面右侧水平扫一次，停住，不要回摆。','M12 48H98','M85 35L98 48L85 61',12,48],
+['站起来','up','张掌竖直向上托，移动约画面高度的三分之一。','M55 80 V15','M42 28L55 15L68 28',55,80],
+['蹲下去','sit','张掌竖直向下压，手掌尽量不往两侧偏。','M55 15 V80','M42 67L55 80L68 67',55,15],
+['上楼梯','ascend','张掌斜向上引导，横向、纵向各移动约三分之一画面。','M20 80 L90 15','M70 15H90V35',20,80],
+['下楼梯','descend','等机器狗在平台暂停后，张掌斜向下引导。','M20 15 L90 80','M70 80H90V60',20,15],
+['取球','pick','手腕不动，张手抓住想象中的球，握拳停住。','M12 48H43 M98 48H67','M32 37L43 48L32 59 M78 37L67 48L78 59',12,48],
+['放球','place','先握拳，模拟放开小球，张开手指并停住。','M55 48H12 M55 48H98','M23 37L12 48L23 59 M87 37L98 48L87 59',55,48]
+];
+for(const [title,id,tip,line,head,x,y] of items){
+ document.querySelector('main').insertAdjacentHTML('beforeend',
+ '<article><svg viewBox="0 0 112 96" aria-hidden="true"><path d="'+line+'"/><path d="'+head+'"/><circle cx="'+x+'" cy="'+y+'" r="5"/></svg><div><h2>'+title+'<code>'+id+'</code></h2><p>'+tip+'</p></div></article>');
+}
+</script>
+</html>

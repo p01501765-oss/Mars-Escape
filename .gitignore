@@ -23,3 +23,4 @@ frames_*.pdf
 # Local backups
 backup/
 *.backup
+.gesture-env/

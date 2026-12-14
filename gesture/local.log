@@ -1,0 +1,24 @@
+~/me332_runs/gesture_kmgBvO
+READY come away up sit pick ascend
+BUSY pick
+[INFO] [1797239169.073624725] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797239169.105315674] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797239191.518479514] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.766, y=-3.701
+ALIGNED [-0.8508 -3.5511  0.2688] 0.0054
+[INFO] [1797239207.671993776] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797239209.359624322] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797239214.279102176] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797239221.056322648] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797239230.456231007] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+READY ascend place
+BUSY place
+Local placement on floor near [-0.85010782 -3.55274057  0.26999937]
+[INFO] [1797239230.899925887] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-0.94, -3.36, 0.016]
+[INFO] [1797239235.024484010] [arm_motion_test]: GOAL RELEASE: ball bottom 0.001 m above marker
+[INFO] [1797239245.188120615] [arm_motion_test]: GOAL PLACE PASS: blue at [-0.94, -3.358, 0.015], placement error 0.001 m, post-release drift 0.001 m
+DONE
+READY

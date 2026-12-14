@@ -1,0 +1,21 @@
+validation 0 score 0.9938181818181818
+validation 1 score 0.9921818181818182
+validation 2 score 0.9952727272727273
+validation 3 score 0.9956363636363637
+validation 4 score 0.9967272727272727
+validation 5 score 0.9974545454545455
+validation 6 score 0.9978181818181818
+selected bandit updates 600
+synthetic test accuracy 0.9938181818181818 idle false triggers 0
+rows true, columns predicted ['idle', 'come', 'away', 'up', 'sit', 'ascend', 'descend', 'pick', 'place', 'left', 'right']
+[[500   0   0   0   0   0   0   0   0   0   0]
+ [ 10 490   0   0   0   0   0   0   0   0   0]
+ [  3   0 497   0   0   0   0   0   0   0   0]
+ [  0   0   0 500   0   0   0   0   0   0   0]
+ [  1   0   0   0 499   0   0   0   0   0   0]
+ [  6   0   0   0   0 494   0   0   0   0   0]
+ [  0   0   0   0   0   0 500   0   0   0   0]
+ [  0   0   0   0   0   0   0 500   0   0   0]
+ [  0   0   0   0   0   0   0   0 500   0   0]
+ [  8   0   0   0   0   0   0   0   0 492   0]
+ [  6   0   0   0   0   0   0   0   0   0 494]]

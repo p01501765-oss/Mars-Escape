@@ -1,0 +1,13 @@
+~/me332_runs/gesture_PwBf16
+READY come away up sit pick ascend
+BUSY sit
+sit before [-0.     0.001  0.27 ] after [-0.    -0.001  0.141]
+READY come away up sit pick ascend
+BUSY up
+up before [-0.    -0.001  0.141] after [-0.    -0.013  0.291]
+READY come away up sit pick ascend
+BUSY come
+come before [-0.    -0.013  0.291] after [ 0.009 -0.325  0.281]
+READY come away up sit pick ascend
+BUSY away
+away before [ 0.009 -0.325  0.281] after [ 0.027 -0.015  0.291]

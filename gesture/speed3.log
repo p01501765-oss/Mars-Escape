@@ -1,0 +1,36 @@
+~/me332_runs/gesture_E2DVkt
+[INFO] [1797244985.490660031] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+READY come away left right up sit pick ascend
+BUSY sit
+sit pose start [-0.     0.001  0.27 ] end [0.    0.    0.138] angle 0.0 first_cmd_s 0 elapsed_s 1.03
+READY come away left right up sit pick ascend
+BUSY up
+up pose start [0.    0.    0.138] end [ 0.001 -0.015  0.291] angle -0.15 first_cmd_s 0 elapsed_s 1.03
+READY come away left right up sit pick ascend
+BUSY left
+left angle start [ 0.001 -0.015  0.291] end [ 0.002 -0.017  0.287] angle 89.04 first_cmd_s 0.005 elapsed_s 6.01
+READY come away left right up sit pick ascend
+BUSY right
+right angle start [ 0.002 -0.017  0.287] end [ 0.004 -0.016  0.287] angle -89.0 first_cmd_s 0.007 elapsed_s 6.04
+READY come away left right up sit pick ascend
+BUSY left
+left angle start [ 0.004 -0.016  0.287] end [ 0.005 -0.014  0.286] angle 89.46 first_cmd_s 0.006 elapsed_s 5.96
+READY come away left right up sit pick ascend
+BUSY come
+come distance start [ 0.005 -0.014  0.286] end [ 0.298 -0.007  0.28 ] angle -0.09 first_cmd_s 0.005 elapsed_s 2.02
+READY come away left right up sit pick ascend
+BUSY come
+come distance start [ 0.298 -0.007  0.28 ] end [ 0.59  -0.019  0.27 ] angle 0.4 first_cmd_s 0.007 elapsed_s 2.1
+READY come away left right up sit pick ascend
+BUSY come
+come wall start [ 0.59  -0.019  0.27 ] end [ 0.734 -0.022  0.261] angle -0.02 first_cmd_s 0.005 elapsed_s 1.51
+READY come away left right up sit pick ascend
+BUSY come
+come wall start [ 0.734 -0.022  0.261] end [ 0.735 -0.022  0.27 ] angle -0.24 first_cmd_s 0 elapsed_s 0.39
+READY come away left right up sit pick ascend
+BUSY away
+away distance start [ 0.735 -0.022  0.27 ] end [ 0.447 -0.033  0.28 ] angle -3.61 first_cmd_s 0.005 elapsed_s 2.91
+READY come away left right up sit pick ascend
+BUSY right
+right angle start [ 0.447 -0.033  0.28 ] end [ 0.447 -0.031  0.269] angle -89.85 first_cmd_s 0.006 elapsed_s 6.6
+READY come away left right up sit pick ascend
