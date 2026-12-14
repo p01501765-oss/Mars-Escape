@@ -1,0 +1,44 @@
+come	小狗过来一下
+away	麻烦往后退一点
+up	现在站起来吧
+sit	先蹲下休息一会儿
+left	往左转个弯
+right	请向右转九十度
+ascend	帮我爬上楼梯
+descend	从台阶上下来吧
+pick_blue	帮我拿一下蓝色的球
+pick_green	去把绿球捡起来
+pick_red	请你抓住那个红色的小球
+place	把手里的球放下来
+deliver_blue	请把蓝色的小球拿起来，跨过台阶，送到终点后轻轻放下
+deliver_red	把红色的球送到终点
+deliver_green	我想让你把绿色的小球送到终点
+goal	请你去终点等我
+sit up	先蹲下，然后站起来
+come away	先过来，再往后退
+left right	先左转，然后向右转
+pick_blue ascend descend place	拿起蓝色的球，走过台阶再放下
+stop	不要动
+stop	马上停下
+stop	取消刚才的任务
+ask	把球捡起来
+reject	不要往前走
+reject	别抓红球
+reject	红球和蓝球都拿来
+reject	今天天气怎么样
+reject	左转还是右转
+reject	不要站起来
+reject	我喜欢蓝色
+reject	你能不能不走了
+confirm	好的，执行吧
+pick_green	帮我拿绿色的球
+left	往左边转一下
+right	向右拐个弯
+come	到我这边来
+away	离我远一点
+ascend	上楼去吧
+descend	现在下楼吧
+place	把它放在地上
+sit	坐下来吧
+up	起来活动一下
+stop	先别动了

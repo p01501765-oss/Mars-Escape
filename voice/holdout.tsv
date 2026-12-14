@@ -1,0 +1,60 @@
+come	小家伙来我这儿吧
+come	麻烦你再靠我近一点
+come	来，到我身边来
+away	你能往后稍微退一下吗
+away	请跟我保持一点距离，往后退
+away	后撤一步吧
+sit	累了就坐下歇会儿吧
+sit	乖，原地趴下
+sit	你先在这儿蹲一会儿
+up	好了可以起身了
+up	别趴着了，站起来
+up	请你重新站好
+left	朝左转九十度好吗
+left	小狗，向左拐
+right	请转向右边
+right	往右边转个身吧
+ascend	沿着前面的台阶爬上去
+ascend	去楼上等着我吧
+descend	顺着楼梯走下去
+descend	从平台上下来
+pick_red	麻烦你把那个红色的小球叼起来
+pick_green	绿色的那个球能帮我拿一下吗
+pick_blue	帮忙捡一下蓝色的小球吧
+place	轻一点，把它放下
+place	松开爪子吧
+deliver_blue	能不能把那颗蓝色的球送到终点呀
+deliver_red	小狗把红色小球运到终点吧
+deliver_green	抓住绿色的球，翻过楼梯送到终点
+goal	到终点去等着我
+sit up	先坐好，接着起立
+right left	麻烦先向右转，然后再向左转
+come sit	先到我这里来，再坐下
+pick_red place	把红色的球拿起来再放下
+pick_green ascend descend place	请抓起绿色小球，越过台阶以后放到地上
+stop	先停一下吧
+stop	算了，取消吧
+stop	小狗不要动
+ask	帮我把小球送到终点吧
+ask	能不能帮我拿一下那个球
+reject	先不要向右转
+reject	不许碰那个蓝色的小球
+reject	红色和绿色的小球都抓起来
+reject	你知道红色的球在哪儿吗
+reject	请往前走五米
+reject	现在向右转一百八十度
+reject	窗外的天气不错
+reject	我没有让你站起来
+reject	别往前走了
+reject	我的同学正在上楼
+reject	左边和右边有什么区别
+reject	你是想过来还是想走开
+reject	明天请帮我拿红色的小球
+reject	小狗正在向右转
+reject	我想买一个蓝色的包
+reject	把黄色的球叼回来
+reject	给我唱一首歌
+reject	走到楼梯下面拍张照片
+reject	我想去终点看看比赛
+reject	爸爸让我坐下
+reject	在蓝色和红色之间选一颗球拿起来

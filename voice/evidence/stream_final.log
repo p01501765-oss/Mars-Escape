@@ -1,0 +1,7 @@
+simulated mic noise RMS 0 correct 18 of 18
+mismatch 32 confirm reject ['好在执行吧']
+simulated mic noise RMS 120 correct 17 of 18
+mismatch 16 sit up reject ['切磋一下然后站起来']
+mismatch 19 pick_blue ascend descend place reject ['拿起蓝色的招走过台阶在放下']
+mismatch 32 confirm reject ['好在执行吧']
+simulated mic noise RMS 300 correct 15 of 18

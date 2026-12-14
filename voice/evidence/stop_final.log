@@ -1,0 +1,13 @@
+WAV 4 往左转个弯
+请确认：左转90度。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：左转90度
+loading
+~/me332_runs/voice_SxApY2
+[INFO] [1797253720.707556698] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+left
+BUSY left
+STOP FROM AUDIO
+STOPPING
+REPLAY PASS stop

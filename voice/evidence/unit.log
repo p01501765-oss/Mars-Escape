@@ -1,0 +1,15 @@
+test_ambiguity_and_negation (test_voice.Tests.test_ambiguity_and_negation) ... ok
+test_ambiguity_in_audio (test_voice.Tests.test_ambiguity_in_audio) ... ok
+test_corrections (test_voice.Tests.test_corrections) ... ok
+test_expiry (test_voice.Tests.test_expiry) ... ok
+test_followup (test_voice.Tests.test_followup) ... ok
+test_interrupt (test_voice.Tests.test_interrupt) ... ok
+test_negation_clears (test_voice.Tests.test_negation_clears) ... ok
+test_repeat (test_voice.Tests.test_repeat) ... ok
+test_sequence (test_voice.Tests.test_sequence) ... ok
+test_state_constraint (test_voice.Tests.test_state_constraint) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK

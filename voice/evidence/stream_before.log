@@ -1,0 +1,7 @@
+mismatch 20 stop reject ['不要总']
+simulated mic noise RMS 0 correct 17 of 18
+mismatch 20 stop reject ['不要总']
+mismatch 32 confirm reject ['好在执行吧']
+simulated mic noise RMS 120 correct 16 of 18
+stream error Empty 300 0
+simulated mic noise RMS 300 correct 0 of 18

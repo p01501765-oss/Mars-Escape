@@ -1,0 +1,30 @@
+come	小狗小狗，往前走一点
+away	请慢慢往后退
+left	往左转九十度吧
+right	现在朝右转
+up	请你站好
+sit	在这儿蹲下来吧
+ascend	请上楼梯
+descend	沿着台阶下去
+place	把小球放下来就好
+pick_blue	拿起地上那个蓝色的小球
+pick_red	我想让你抓取红色的球
+pick_green	去捡起绿色的小球
+deliver_red	请将红色的球送到终点
+deliver_blue	去把蓝色小球带到终点
+deliver_green	帮我运送绿色的球到终点
+goal	去终点吧
+left right	先往左转，再往右转
+sit up	请你蹲下然后起立
+ask	能帮我拿个球吗
+stop	请你马上停止
+stop	任务取消
+reject	我没让你拿红色的球
+reject	不要下楼梯
+reject	能不能告诉我怎么上楼
+reject	你往后退了吗
+reject	不可以抓取小球
+reject	妈妈正在向左转
+reject	今天天气真不错
+reject	去把红色和蓝色的球都送到终点
+reject	帮我往前走两米

@@ -1,0 +1,64 @@
+WAV 19 拿起蓝色的求走过台阶在放下
+请确认：抓取蓝球 → 上楼梯 → 下楼梯 → 就地放下球。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：抓取蓝球 → 上楼梯 → 下楼梯 → 就地放下球
+loading
+~/me332_runs/voice_VmBXrF
+[INFO] [1797253243.598952592] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+pick_blue
+BUSY pick_blue
+[INFO] [1797253245.424303916] [basic_navigator]: Getting path...
+PLAN: 321 poses to (-0.85, -3.76)
+WAYPOINT 1/2: (0.0, -3.6)
+[INFO] [1797253245.447865200] [basic_navigator]: Navigating to goal: 0.0 -3.6...
+WAYPOINT 2/2: (-0.85, -3.76)
+[INFO] [1797253268.461311833] [basic_navigator]: Navigating to goal: -0.85 -3.76...
+NAV PASS: stairs reached at x=-0.747, y=-3.699
+ALIGNED [-0.8534 -3.5535  0.27  ] 0.0055
+[INFO] [1797253288.423732321] [arm_motion_test]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797253290.116873705] [arm_motion_test]: Vision target blue: [-0.94, -3.36, 0.015]
+[INFO] [1797253295.045016828] [arm_motion_test]: Arm turned above the base; bending elbow before lowering
+[INFO] [1797253301.669636769] [arm_motion_test]: Hover reached; lowering toward the detected ball
+[INFO] [1797253311.544777619] [arm_motion_test]: PHYSICAL PICK PASS: blue lifted 0.065 m after 2 s
+READY ascend place
+ascend
+BUSY ascend
+CARRY pose [-0.986 -1.     1.5    0.2  ] ball offset 0.0001
+CARRY pose [-0.986 -1.    -0.25   0.15 ] ball offset 0.0002
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0002
+CARRY pose [ 0.   -1.   -1.95  1.25] ball offset 0.0002
+ALIGNED [-0.7462 -3.7471  0.27  ] 0.0016
+Gazebo physics step 2 ms
+[INFO] [1797253336.358387893] [mars_stair_demo]: Stair controller active
+[INFO] [1797253336.360123410] [mars_stair_demo]: Starting stair traversal using /stair/cmd_vel
+[INFO] [1797253358.761552893] [mars_stair_demo]: UP 1: x=0.120, base z=0.359
+[INFO] [1797253364.058717116] [mars_stair_demo]: UP 2: x=0.442, base z=0.447
+[INFO] [1797253373.068171112] [mars_stair_demo]: UP 3: x=0.763, base z=0.548
+Summit pause requested at [-2.35550058 -3.73584058  0.57269007]
+READY descend
+descend
+BUSY descend
+[INFO] [1797253389.042393975] [mars_stair_demo]: TOP: x=1.153, base z=0.556
+[INFO] [1797253417.204648061] [mars_stair_demo]: DOWN 1: x=1.622, base z=0.476
+[INFO] [1797253430.768847793] [mars_stair_demo]: DOWN 2: x=1.941, base z=0.373
+[INFO] [1797253453.182223627] [mars_stair_demo]: DOWN 3: x=2.422, base z=0.322
+[INFO] [1797253458.338227728] [mars_stair_demo]: Navigation controller active
+[INFO] [1797253458.340394907] [mars_stair_demo]: STAIR PASS: 3 up and 3 down; start z=0.270, peak z=0.581, finish x=2.420, z=0.255, descent max |roll|=0.098
+Gazebo physics step 1 ms
+READY place
+place
+BUSY place
+ALIGNED [-3.8154 -3.7403  0.2666] -0.0136
+CARRY pose [ 0.   -1.   -0.25  0.15] ball offset 0.0006
+CARRY pose [-0.971 -1.    -0.25   0.15 ] ball offset 0.0005
+CARRY pose [-0.971 -1.     1.5    0.2  ] ball offset 0.0004
+CARRY pose [-0.971  0.032  1.507  0.011] ball offset 0.0004
+Local placement on floor near [-3.81544842 -3.74026733  0.26664903]
+[INFO] [1797253475.622777634] [arm_motion_test]: GOAL PLACE: lowering blue ball toward [-3.908, -3.547, 0.016]
+[INFO] [1797253478.390849765] [arm_motion_test]: GOAL RELEASE: ball bottom 0.001 m above marker
+[INFO] [1797253489.536830226] [arm_motion_test]: GOAL PLACE PASS: blue at [-3.907, -3.543, 0.015], placement error 0.003 m, post-release drift 0.002 m
+DONE
+READY
+REPLAY PASS carry
+STOPPING

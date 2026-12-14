@@ -1,0 +1,36 @@
+come	小狗，到我跟前来
+away	往后退一小步好吗
+left	请朝左转九十度
+right	帮忙往右转一下
+sit	先蹲下来休息吧
+up	麻烦站起身来
+ascend	带我上楼梯吧
+descend	咱们下楼吧
+place	请把球轻轻放在地上
+pick_red	麻烦捡起那颗红色的球
+pick_blue	蓝色的球帮我拿一下
+pick_green	去取那个绿色的小球吧
+deliver_blue	把蓝色的小球运到终点去
+deliver_green	帮我取绿色的球送到终点
+deliver_red	能把红色的小球送到终点吗
+goal	自己走到终点去
+sit up	先坐下来休息，然后再站起来
+left right	先往左拐，接着向右转
+come away	过来一下，然后再后退
+pick_blue ascend descend place	帮我把蓝色球拿起来，翻过楼梯再放下来
+ask	麻烦帮我拿起一颗球吧
+stop	赶快停下
+stop	请取消任务
+reject	不要去拿绿色的球
+reject	先别向右转
+reject	请往左转四十五度
+reject	同学们正在下楼
+reject	你喜欢蓝色还是绿色
+reject	我刚才是怎么说的
+reject	请向前走三米
+reject	不准把球放下
+reject	两颗球都要
+reject	我说的是不是左转
+reject	怎么让它蹲下
+reject	这边风景很好
+reject	能帮我开一下灯吗

@@ -1,0 +1,37 @@
+﻿id,expected,text,recognized,baseline,rules,supervised,policy,audio
+0,come,小狗，到我跟前来,小狗到我跟前来,come,come,come,come,come
+1,away,往后退一小步好吗,往后退一小步好吧,away,away,away,away,away
+2,left,请朝左转九十度,清朝左转九十度,reject,left,left,left,left
+3,right,帮忙往右转一下,锋芒往右转一下,reject,right,right,right,right
+4,sit,先蹲下来休息吧,先蹲下来休息吧,sit,sit,sit,sit,sit
+5,up,麻烦站起身来,麻烦站起身来,up,up,up,up,up
+6,ascend,带我上楼梯吧,代我向楼梯吧,reject,reject,reject,reject,reject
+7,descend,咱们下楼吧,完美下楼吧,reject,descend,descend,descend,descend
+8,place,请把球轻轻放在地上,刑法求轻轻放在地上,reject,place,place,place,place
+9,pick_red,麻烦捡起那颗红色的球,麻烦捡起那颗红色的九,reject,reject,reject,reject,reject
+10,pick_blue,蓝色的球帮我拿一下,蓝色的酒坊我拿一下,reject,reject,reject,reject,reject
+11,pick_green,去取那个绿色的小球吧,去取那个绿色的小酒吧,reject,reject,reject,reject,reject
+12,deliver_blue,把蓝色的小球运到终点去,发蓝色的小球运到终点去,reject,deliver_blue,deliver_blue,deliver_blue,deliver_blue
+13,deliver_green,帮我取绿色的球送到终点,帮我取绿色的求送到终点,deliver_green,deliver_green,deliver_green,deliver_green,deliver_green
+14,deliver_red,能把红色的小球送到终点吗,能把红色的小球送到终点吗,deliver_red,deliver_red,deliver_red,deliver_red,deliver_red
+15,goal,自己走到终点去,自己走到终点去,goal,goal,goal,goal,goal
+16,sit up,先坐下来休息，然后再站起来,先坐下来休息然后在站起来,reject,sit up,sit up,sit up,sit up
+17,left right,先往左拐，接着向右转,肩膀左拐接诊向右转,reject,reject,reject,reject,reject
+18,come away,过来一下，然后再后退,过来一下然后在后退,reject,come away,come away,come away,come away
+19,pick_blue ascend descend place,帮我把蓝色球拿起来，翻过楼梯再放下来,帮我把蓝色求拿起来翻过楼梯在放下来,deliver_blue,pick_blue ascend descend place,pick_blue ascend descend place,pick_blue ascend descend place,pick_blue ascend descend place
+20,ask,麻烦帮我拿起一颗球吧,麻烦帮我拿体育课巨无霸,reject,reject,reject,reject,reject
+21,stop,赶快停下,赶快停下,stop,stop,stop,stop,stop
+22,stop,请取消任务,请取消任务,stop,stop,stop,stop,stop
+23,reject,不要去拿绿色的球,五要去哪儿啊绿色的球,reject,reject,reject,reject,reject
+24,reject,先别向右转,先别向右转,reject,reject,reject,reject,reject
+25,reject,请往左转四十五度,尽管左转四十五度,reject,reject,reject,reject,reject
+26,reject,同学们正在下楼,同学们正在下楼,reject,reject,reject,reject,reject
+27,reject,你喜欢蓝色还是绿色,你喜欢蓝色还是绿色,reject,reject,reject,reject,reject
+28,reject,我刚才是怎么说的,我刚才说怎么说的,reject,reject,reject,reject,reject
+29,reject,请向前走三米,经向前走三呢,reject,come,come,come,come
+30,reject,不准把球放下,不准把球放下,reject,reject,reject,reject,reject
+31,reject,两颗球都要,两颗球都要,reject,reject,reject,reject,reject
+32,reject,我说的是不是左转,我说的是不是左转,reject,reject,reject,reject,reject
+33,reject,怎么让它蹲下,怎么让他蹲下,sit,reject,reject,reject,reject
+34,reject,这边风景很好,这边风景很好,reject,reject,reject,reject,reject
+35,reject,能帮我开一下灯吗,能帮我开一下跟吧,reject,reject,reject,reject,reject

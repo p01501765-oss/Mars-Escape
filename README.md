@@ -46,3 +46,9 @@ Mars V4.1 已完成基础动作与标准圆柱抓取演示。构建、控制器�
 [十种手势与启动说明](gesture/README.md) · [手势图表](gesture/gestures.html) · [平地转向与停车测试](gesture/speed3.log)
 
 Windows 侧在仓库根目录创建 `.gesture-env` 并安装 `gesture/requirements.txt`。双击 `gesture/preview.cmd` 预览识别，或用 `gesture/gazebo.cmd` 连接 Ubuntu-22.04 中已编译的仿真工作区。
+
+## ME332 普通话自然语言交互
+
+[安装与演示](voice/README.md) · [课程报告](docs/voice/ME332-Voice.pdf) · [实验记录](voice/evidence/) · [蓝球运送回放](docs/voice/Replay.html)
+
+支持多步动作、追问与纠正球色、任务确认和运行中停止。可先用本地合成音频离线预览，再切换到 Gazebo 验证。

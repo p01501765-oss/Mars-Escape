@@ -1,0 +1,8 @@
+seed=332, train 2977 features 8383
+supervised validation 229 top1 0.9825 correct and confident 0.8821
+bandit 300 validation 229 top1 0.9825 correct and confident 0.9127
+mean reward 0.6261
+bandit 600 validation 229 top1 0.9913 correct and confident 0.9563
+mean reward 0.77
+bandit 900 validation 229 top1 0.9956 correct and confident 0.9738
+mean reward 0.8457

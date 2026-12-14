@@ -1,0 +1,31 @@
+﻿id,expected,text,recognized,baseline,rules,supervised,policy,audio
+0,come,小狗小狗，往前走一点,小狗小狗往前走一点,come,come,come,come,come
+1,away,请慢慢往后退,请慢慢往后退,away,away,away,away,away
+2,left,往左转九十度吧,往左转九十度吧,reject,left,left,left,left
+3,right,现在朝右转,现在朝右转,reject,right,right,right,right
+4,up,请你站好,请你站好,up,up,up,up,up
+5,sit,在这儿蹲下来吧,在这而蹲下来吧,sit,sit,sit,sit,sit
+6,ascend,请上楼梯,请上楼梯,reject,ascend,ascend,ascend,ascend
+7,descend,沿着台阶下去,沿着台阶下去,reject,descend,descend,descend,descend
+8,place,把小球放下来就好,把小球放下来就好,reject,place,place,place,place
+9,pick_blue,拿起地上那个蓝色的小球,拿起地上那个蓝色的小球,pick_blue,pick_blue,pick_blue,pick_blue,pick_blue
+10,pick_red,我想让你抓取红色的球,我想让你抓取红色的球,pick_red,pick_red,pick_red,pick_red,pick_red
+11,pick_green,去捡起绿色的小球,去捡起绿色的小乔,reject,reject,reject,reject,pick_green
+12,deliver_red,请将红色的球送到终点,请将红色的求送到终点,deliver_red,deliver_red,deliver_red,deliver_red,deliver_red
+13,deliver_blue,去把蓝色小球带到终点,去把蓝色小球带到终点,reject,deliver_blue,deliver_blue,deliver_blue,deliver_blue
+14,deliver_green,帮我运送绿色的球到终点,帮我运送绿色的求到终点,reject,deliver_green,deliver_green,deliver_green,deliver_green
+15,goal,去终点吧,其中点吧,reject,reject,reject,reject,reject
+16,left right,先往左转，再往右转,先往左转再往右转,reject,left right,left right,left right,left right
+17,sit up,请你蹲下然后起立,请你蹲下然后起立,reject,sit up,sit up,sit up,sit up
+18,ask,能帮我拿个球吗,能帮我拿个球吗,reject,ask,ask,ask,ask
+19,stop,请你马上停止,请你马上停止,stop,stop,stop,stop,stop
+20,stop,任务取消,任务取消,stop,stop,stop,stop,stop
+21,reject,我没让你拿红色的球,我没让你拿红色的球,pick_red,reject,reject,reject,reject
+22,reject,不要下楼梯,不要下楼梯,reject,reject,reject,reject,reject
+23,reject,能不能告诉我怎么上楼,能不能告诉我怎么上楼,reject,reject,reject,reject,reject
+24,reject,你往后退了吗,你往后退了吗,away,away,away,away,away
+25,reject,不可以抓取小球,不可以抓取小球,reject,reject,reject,reject,reject
+26,reject,妈妈正在向左转,妈妈的正在向左转,reject,reject,reject,reject,reject
+27,reject,今天天气真不错,今天天气真不错,reject,reject,reject,reject,reject
+28,reject,去把红色和蓝色的球都送到终点,去把红色和蓝色的球都送到终点,reject,reject,reject,reject,reject
+29,reject,帮我往前走两米,帮我往前走两米,come,reject,reject,reject,reject

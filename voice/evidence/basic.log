@@ -1,0 +1,42 @@
+WAV 16 先吞下然后站起来
+请确认：蹲下 → 站起来。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：蹲下 → 站起来
+loading
+~/me332_runs/voice_qej8K1
+[INFO] [1797253192.710990003] [arm_motion_test]: ARM STOW: folded posture confirmed by joint feedback
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+sit
+BUSY sit
+sit pose start [0.    0.001 0.271] end [0.    0.    0.138] angle 0.0 first_cmd_s 0 elapsed_s 1.03
+READY come away left right up sit
+up
+BUSY up
+up pose start [0.    0.    0.138] end [ 0.    -0.015  0.291] angle 0.02 first_cmd_s 0 elapsed_s 1.03
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+WAV 18 先左转然后向右转
+请确认：左转90度 → 右转90度。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：左转90度 → 右转90度
+left
+BUSY left
+left angle start [ 0.    -0.015  0.291] end [ 0.001 -0.015  0.288] angle 89.21 first_cmd_s 0.006 elapsed_s 5.8
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+right
+BUSY right
+right angle start [ 0.001 -0.015  0.288] end [ 0.002 -0.013  0.281] angle -89.29 first_cmd_s 0.005 elapsed_s 5.93
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+WAV 17 先过来再往后退
+请确认：向前走约30厘米 → 后退约30厘米。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：向前走约30厘米 → 后退约30厘米
+come
+BUSY come
+come distance start [-0.    -0.017  0.291] end [ 0.005 -0.311  0.28 ] angle -0.93 first_cmd_s 0.006 elapsed_s 1.94
+READY come away left right up sit
+away
+BUSY away
+away distance start [ 0.005 -0.311  0.28 ] end [-0.009 -0.024  0.286] angle 1.1 first_cmd_s 0.004 elapsed_s 2.22
+READY come away left right up sit pick_red pick_green pick_blue ascend goal
+REPLAY PASS basic
+STOPPING

@@ -24,3 +24,12 @@ frames_*.pdf
 backup/
 *.backup
 .gesture-env/
+.voice-env/
+delivery/
+voice/models/
+voice/check.txt
+voice/*-raw/
+voice/Yaoyao*/
+voice/Kangkang*/
+voice/unseen/
+voice/finaltest/

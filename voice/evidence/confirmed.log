@@ -1,0 +1,34 @@
+WAV 12 请把蓝色的小球拿起来跨过台阶送到终点后轻轻放下
+请确认：取蓝球，翻越楼梯，运到终点并放下。说“执行”或点击确认。
+WAV 32 好的执行吧
+开始执行：取蓝球，翻越楼梯，运到终点并放下
+delivery
+Selected ball: blue
+Results: ~/.cache/me332-go2/run-hpgbbO
+Base link: base_link
+PHASE 0
+PHASE 1
+PHASE 2
+PHASE 3
+PHASE 4
+PHASE 7
+PHASE 5
+PHASE 6
+PHASE 8
+PHASE 9
+PHASE 10
+PHASE 11
+PHASE 12
+PHASE 13
+PHASE 14
+PHASE 15
+PHASE 16
+PHASE 17
+Ball blue, peak offset after lift 1.95 mm, final height 0.884 m
+Feet near each tread: [['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh']]
+Crossing 6.96s, final (-3.751, -3.762), max z 0.629m, peak roll/pitch 4.6/18.3 deg, max arm error 2.87 deg
+PASS corridor, upright, stow, alignment, summit, treads, clear, stop, selected, close, lift, carry, fold
+Release 74.12s, folded 81.54s, ball (-6.0676, -5.7290, 0.0360), radius 0.279m, drift 0.04mm
+PASS held, arrived, lowered, released, settled, withdrawn, parked
+DONE
+REPLAY PASS delivery
