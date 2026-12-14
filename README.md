@@ -1,6 +1,19 @@
 # Mars-Escape
 ROS 2 based Unitree Go2 Embodied AI Project
 
+## Go2 强化学习完整演示
+
+在 ME332 课程地图上，Go2 从起点自主行走，随机抓取三色球中的一个，收臂后携球上下台阶，绕过挡墙并在紫色终点放球。该演示采用仿真位姿和已知路径点，球由三指接触夹持。运行环境、模型来源和滚动阻力假设见 [演示说明](tools/go2_rl/README.md)。
+
+在 Windows PowerShell 中运行 `wsl -d Ubuntu-22.04`，进入已构建的 Ubuntu 工作区后执行
+
+```bash
+cd ~/Mars-Escape
+bash tools/go2_rl/run.sh mission-demo
+```
+
+将 `mission-demo` 换成 `mission-test` 可无界面验收，命令末尾可加 `red`、`green` 或 `blue` 指定颜色。查看 [提速验证](docs/evidence/go2_rl_speed.md) 或下载 [轨迹与回放](docs/evidence/ME332-speed.zip)。
+
 ## 基础部分接手入口
 
 先阅读 [基础部分状态和验收清单](docs/basic_requirements_status.md)。目前的整机基础测试入口是

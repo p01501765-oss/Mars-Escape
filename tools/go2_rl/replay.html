@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ME332 · 火星脱险</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09151e;color:#edf5f7;font:16px system-ui}main{width:min(1120px,96%);margin:3vh auto}header,footer,section{display:flex;align-items:center;gap:14px}header,footer{justify-content:space-between;padding:12px 0}header{color:#71e2cf;letter-spacing:2px}section{align-items:stretch}canvas{width:min(68vh,61%);height:auto;align-self:center;border-radius:18px}aside{background:#122733;flex:1;padding:24px;border-radius:18px}h1{font-size:28px;margin:12px 0}p,small{color:#9eb8c7;line-height:1.6}strong{font:24px monospace;color:#78e9d8}button,select{border:0;background:#25414f;color:white;border-radius:8px;padding:10px;cursor:pointer;font:inherit}button:hover,button.sel{background:#78e9d8;color:#092330}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}input{flex:1;min-width:50px;accent-color:#78e9d8}#metrics{line-height:2.1;font-variant-numeric:tabular-nums} @media(max-width:760px){section{display:block}canvas{width:100%}aside{padding:14px}footer{position:sticky;bottom:0;background:#09151e}}
+</style>
+<main><header><b>ME332　/　MARS ESCAPE</b><small>Gazebo 实测轨迹回放</small></header>
+<section><canvas width="920" height="920" id="map"></canvas><aside><small id="target"></small><h1 id="title"></h1><strong id="clock"></strong>
+<nav id="chapters"></nav><div id="metrics"></div>
+<p>青线为机身轨迹，白圈为夹爪中心。球和足端标记经过放大。地图按碰撞体尺寸绘制。</p><small>俯视示意图 · 时间为仿真秒数</small></aside></section>
+<footer><button id="play">暂停</button><input id="seek" type="range" min="0" step=".04" value="0"><select id="rate"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select>倍速</footer></main>
+<script>
+const D=/*DATA*/,B=/*BOXES*/,color='COLOR_NAME',C={blue:'#49aaff',green:'#48eb82',red:'#ff645e'},$=id=>document.getElementById(id),ctx=$('map').getContext('2d');
+const steps=[[0,'起点'],[4,'抓取小球'],[7,'收臂对齐'],[5,'携球越障'],[8,'绕过挡墙'],[14,'前往终点'],[16,'放球撤爪'],[17,'任务结束']];
+let time=0,last=performance.now(),playing=true,end=D.at(-1)[0];$('seek').max=end;
+$('target').textContent='Go2　/　'+({blue:'蓝球',red:'红球',green:'绿球'})[color];
+for(let [phase,name] of steps){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{time=D.find(r=>r[5]===phase)[0];draw()};$('chapters').append(b)}
+function circle(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill()}
+function line(ax,ay,bx,by,w,c){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function draw(){
+let i=Math.min(D.length-1,Math.round(time/.04)),r=D[i], [t,x,y,z,yaw,phase,bx,by,bz,px,py,pz,g]=r;
+ctx.setTransform(100,0,0,-100,760,160);ctx.fillStyle='#10212c';ctx.fillRect(-7.6,-7.6,9.2,9.2);
+for(let k=-7;k<=1;k++){line(k,-7.6,k,1.6,.008,'#243a47');line(-7.6,k,1.6,k,.008,'#243a47')}
+for(let [a,b,w,h,l] of B){ctx.fillStyle=l>1?'#78909e':l>.25?'#f6c988':l>.15?'#bc8c54':'#95673a';ctx.fillRect(a-w/2,b-h/2,w,h)}
+circle(0,0,.3,'#139a99');circle(-6,-6,.4,'#ae329d');
+ctx.beginPath();ctx.moveTo(0,0);for(let j=0;j<i;j+=2)ctx.lineTo(D[j][1],D[j][2]);ctx.lineWidth=.048;ctx.strokeStyle='#61dfcf';ctx.stroke();
+for(let k=13;k<21;k+=2){line(x,y,r[k],r[k+1],.052,'#b2c5d1');circle(r[k],r[k+1],.047,'#f6f6f6')}
+ctx.save();ctx.translate(x,y);ctx.rotate(yaw);ctx.fillStyle='#f2f4f5';ctx.fillRect(-.21,-.105,.42,.21);ctx.fillStyle='#ff9e44';ctx.fillRect(.14,-.1,.095,.20);ctx.restore();
+line(x,y,px,py,.035,'#ffbd6e');circle(px,py,.105,'white');circle(px,py,.082,'#09151e');
+for(let [c,a] of Object.entries({blue:-.94,green:-1.07,red:-1.2}))if(c!==color)circle(a,-3.36,.046,C[c]);circle(bx,by,.067,C[color]);
+let n=steps.findLastIndex(s=>D.find(v=>v[5]===s[0])[0]<=t);
+$('title').textContent=steps[n][1];[...$('chapters').children].forEach((b,k)=>b.classList.toggle('sel',n===k));
+$('clock').textContent=t.toFixed(2)+' / '+end.toFixed(1)+' s';$('seek').value=t;
+$('metrics').innerHTML='机身高度　'+z.toFixed(3)+' m<br>球心高度　'+bz.toFixed(3)+' m<br>夹爪指令　'+(g>.08?'闭合':'张开')+'<br>球至终点中心　'+Math.hypot(bx+6,by+6).toFixed(3)+' m';
+}
+function label(){$('play').textContent=playing?'暂停':time>=end?'重播':'播放'}
+$('play').onclick=()=>{if(time>=end)time=0;playing=!playing;label()};
+$('seek').oninput=e=>{time=+e.target.value;draw();label()};
+function frame(now){if(playing){time=Math.min(end,time+Math.min(120,now-last)*.001*+$('rate').value);draw();if(time>=end){playing=false;label()}}last=now;requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script></html>
