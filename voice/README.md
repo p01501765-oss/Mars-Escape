@@ -1,5 +1,15 @@
 # ME332 普通话交互
 
+## 本机 Go2 携球仿真
+
+在已准备好 B 款模型的演示机上双击 `gazebo-local.cmd`，选择 Realtek 麦克风阵列。按 F2 说一句话，停顿等复述，再按 F2 说“执行”。每条指令单独确认。也可勾选连续听写。按 Esc 中止，重置场景后再开始一轮。
+
+- 取球可以说“抓取蓝色的球”“抓蓝色球”或“把蓝球拿起来”。抓稳后可以说“把蓝球放回原地”或“放下球”，也可以继续上楼。平台上不能放球，下楼后可以就地放球。分段操作需要将更新后的 go2.cc 编译为 `~/mars-b-test/libVoiceRL.so`。
+- 分段操作依次说“抓蓝球”“上楼梯”“下楼梯”“送到终点”。等每段完成再说下一句，阶段间仿真暂停，保持夹持。
+- 一次完成可说“把蓝球送到终点”。两种方式均可换红球或绿球。确认后启动 Gazebo，验收使用项目原有的 `audit_mission.py`。
+
+该入口只运行携球任务。它使用 WSL Ubuntu-24.04、Gazebo Harmonic、`~/mars-b-test` 下的 paired.urdf、策略、控制插件、Gazebo Python 绑定和渲染路径，以及本机 `~/.cache/tactilerua-venv/bin/python` 中的 NumPy 做轨迹验收。模型网格路径须在本机有效。临时场景降低墙的显示高度，保留碰撞几何。常规 ROS 2 入口不设置 `ME332_VOICE_RL`。
+
 [实验报告 PDF](../docs/voice/ME332-Voice.pdf) · [可编辑报告](../docs/voice/ME332-Voice.docx) · [实测轨迹回放](../docs/voice/Replay.html) · [测试记录](evidence/)
 
 ## 从仓库运行

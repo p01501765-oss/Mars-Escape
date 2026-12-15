@@ -9,13 +9,12 @@ import tkinter as tk
 from tkinter import ttk, filedialog, scrolledtext
 from speech import Speech,ROOT
 from dialogue import Dialogue
-from language import NAMES,describe
+from language import NAMES,SHORT,describe
 from robot import Robot,START,BASE,PICKS,DELIVERY
 
 BG='#eff3f6'; WHITE='#ffffff'; INK='#122e40'; DIM='#4c6578'; SEA='#00766c'; RED='#b5333c'
 FONT='Microsoft YaHei UI'
-EXAMPLES=['先坐下，然后站起来','向左转，再往右拐','走近一点，再往后退','帮我拿一下小球','把蓝色小球拿起来，走过台阶再放下','把绿色的球送到终点']
-PHASES={0:'准备站立',1:'前往楼梯',2:'调整朝向',3:'接近小球',4:'机械臂取球',7:'对准台阶',5:'携球越阶',6:'进入出口',16:'终点放球',17:'收臂并检查落点'}
+PHASES={0:'准备站立',1:'前往楼梯',2:'调整朝向',3:'接近小球',4:'机械臂取球',7:'对准台阶',5:'携球越阶',6:'进入出口',15:'准备放球',16:'放下小球',17:'收臂并检查落点'}
 
 def thread(fn):
     threading.Thread(target=fn,daemon=True).start()
@@ -45,7 +44,8 @@ class Desk:
         self.status=tk.StringVar(value='正在加载离线语音模型…')
         self.message=tk.StringVar(value='点击“开始说话”，自然说出任务。待确认后，说“执行”或点击确认。')
         self.plan=tk.StringVar(value='等待指令')
-        self.detail=tk.StringVar(value='未开启麦克风')
+        self.detail=tk.StringVar(value='')
+        self.mic_state=tk.StringVar(value='麦克风待机 · 点击「开始说话」或按 F2')
         self.text=tk.StringVar()
         self.state=tk.StringVar()
         self.generation=0
@@ -100,6 +100,10 @@ class Desk:
         for title,var in [('连续听写',self.cont),('语音反馈',self.tts)]:
             tk.Checkbutton(row,text=title,variable=var,bg=WHITE,fg=INK,font=(FONT,10),command=self.options).pack(side='left')
         button(row,'导入 WAV',self.wav,BG,INK).pack(side='right')
+        meter=box(main,padx=16,pady=4); meter.pack(fill='x')
+        self.level=ttk.Progressbar(meter,length=180,maximum=100)
+        self.level.pack(side='left',padx=(0,12))
+        label(meter,self.mic_state,10,SEA).pack(side='left')
         line=box(main,padx=16,pady=8); line.pack(fill='x')
         self.entry=ttk.Entry(line,textvariable=self.text,font=(FONT,13))
         self.entry.pack(side='left',expand=True,fill='x',ipady=5)
@@ -117,10 +121,11 @@ class Desk:
         button(ctrl,'运行日志',self.logs,BG,INK).pack(side='right',padx=8)
         body=box(main,BG); body.pack(fill='both',expand=True,pady=(12,0))
         examples=box(body,padx=14,pady=10); examples.pack(side='right',fill='y',padx=(12,0))
-        label(examples,'换种说法也可以',11,INK,True).pack(fill='x',pady=(0,5))
-        for sample in EXAMPLES:
-            tk.Button(examples,text=sample,command=lambda s=sample:self.fill(s),relief='flat',anchor='w',bg='#e9f4f3',
-                      fg=SEA,cursor='hand2',pady=4,font=(FONT,10)).pack(fill='x',pady=2)
+        label(examples,'常用说法',11,INK,True).pack(fill='x')
+        label(examples,'说完等复述，再说“执行”',10,DIM).pack(fill='x',pady=3)
+        self.phrases=box(examples)
+        self.phrases.pack(fill='x')
+        self.shown=None
         history=box(body,padx=14,pady=10); history.pack(side='left',fill='both',expand=True)
         label(history,'本轮对话',11,INK,True).pack(fill='x')
         self.transcript=scrolledtext.ScrolledText(history,wrap='word',state='disabled',font=(FONT,10),bd=0,height=7,width=30,fg=INK,spacing3=4)
@@ -158,7 +163,16 @@ class Desk:
         for _ in range(100):
             try: key,v=self.q.get_nowait()
             except queue.Empty: break
-            if key=='status':
+            if key in ('heard','audio_error'):
+                self.level.configure(value=0)
+                self.mic_state.set('麦克风待机 · 点击「开始说话」或按 F2' if key=='heard' else '录音失败 · 请检查输入设备')
+                self.inputs.configure(state='readonly')
+            if key=='level':
+                self.level.configure(value=v)
+            elif key=='mic_status':
+                self.mic_state.set(v)
+                self.status.set(v)
+            elif key=='status':
                 self.status.set(v)
             elif key=='devices':
                 self.devices.update(v)
@@ -166,7 +180,7 @@ class Desk:
             elif key=='log':
                 self.history.append(v)
                 if v.startswith('PHASE '):
-                    self.detail.set('终点运送 · '+PHASES.get(int(v.split()[1]),'前往终点'))
+                    self.detail.set('仿真 · '+PHASES.get(int(v.split()[1]),'前往终点'))
                 elif 'NAV PASS' in v:
                     self.detail.set('导航已到位')
                 elif 'PHYSICAL PICK PASS' in v:
@@ -229,18 +243,23 @@ class Desk:
     def listen(self,path=None):
         if self.recording:
             self.cont.set(False)
-            self.cancel.set()
+            self.finish_audio.set()
             return
         if self.resetting or self.speaking or not self.decoder:
             return
         self.recording=True
+        self.finish_audio=threading.Event()
         self.cancel=threading.Event()
         cancel=self.cancel
         device=self.devices.get(self.device.get())
-        self.mic.configure(text='结束听写   F2')
+        self.inputs.configure(state='disabled')
+        self.mic_state.set('正在读取音频' if path else '正在打开麦克风…')
+        self.mic.configure(text='结束并识别 F2')
         def capture():
             try:
-                result=self.decoder.wav(path) if path else self.decoder.listen(cancel,lambda s:self.event('status',s),device)
+                result=self.decoder.wav(path) if path else self.decoder.listen(
+                    cancel,lambda s:self.event('mic_status',s),device,
+                    finish=self.finish_audio,level=lambda value:self.event('level',value))
                 self.event('heard',result)
             except Exception as e:
                 self.event('audio_error','请检查输入设备或 WAV 格式。'+str(e))
@@ -286,11 +305,30 @@ class Desk:
         return self.r.allowed if self.live else self.preview
 
     def update_state(self):
+        if self.busy:
+            phrases=['停下']
+        elif self.d.pending:
+            phrases=(['红色','绿色','蓝色'] if any('?' in a for a in self.d.pending)
+                     else ['执行'])+['取消']
+        elif self.d.standing:
+            phrases=[s for a,s in SHORT.items() if a in self.allowed()]
+        else:
+            phrases=['站起来'] if 'up' in self.allowed() else []
+        if self.shown!=phrases:
+            self.shown=phrases
+            for widget in self.phrases.winfo_children():
+                widget.destroy()
+            for i,s in enumerate(phrases):
+                tk.Button(self.phrases,text=s,command=lambda phrase=s:self.process(phrase),
+                          bg='#e9f4f3',fg=SEA,relief='flat',cursor='hand2',font=(FONT,10),
+                          padx=7,pady=2).grid(row=i//2,column=i%2,padx=2,pady=2,sticky='ew')
         self.go.configure(state='normal' if self.d.pending and not any('?' in s for s in self.d.pending) and not self.busy else 'disabled')
         if self.busy:
             s='执行中，可说“停下”或按 Esc 结束本次仿真'
         elif self.r.stopped or self.r.done or not self.allowed():
             s='本轮结束。点击重置场景开始下一轮。'
+        elif not self.d.standing:
+            s='已蹲下，请先说“站起来”。'
         elif self.allowed()==START:
             s='起点 · 支持平地动作、取球、楼梯、终点运送'
         else:

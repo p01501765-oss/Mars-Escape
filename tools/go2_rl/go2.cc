@@ -23,6 +23,7 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
   Carry c;
   Link samples[3];
   double toeLoad[4]={};
+  double hipAssist[4]={};
   Link base, calves[4];
   bool course=false;
   Joint arm[7];
@@ -40,6 +41,7 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
   std::chrono::steady_clock::time_point last;
   gz::transport::Node node;
   bool manual=false;
+  std::string releaseRequest;
   void input(const gz::msgs::Twist &m) {
     std::lock_guard<std::mutex> lock(mutex);
     Eigen::Vector3f next(m.linear().x(),m.linear().y(),m.angular().z());
@@ -111,6 +113,8 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
       c.target=worldPose(c.ballId,ecm).Pos();
     }
     manual=s->Get<bool>("manual");
+    if(c.mission && s->HasElement("release_request"))
+      releaseRequest=s->Get<std::string>("release_request");
     if(manual) node.Subscribe("/go2_rl/cmd_vel",&Go2Policy::input,this);
     log.open(s->Get<std::string>("record"));
     log<<"t,x,y,z,roll,pitch,yaw,vx,vy,wz,cmd_x,cmd_y,cmd_yaw";
@@ -195,6 +199,12 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
         // Maintain light knee extension on a foot unloading after braking.
         for(int i=0;i<4;i++)
           toeLoad[i]=std::clamp(toeLoad[i]+8.*(feet[i].Z()-.0201),0.,3.0);
+        // A foot can rebound after first contact. Assist only if knee
+        // support has saturated and the landing has had time to settle.
+        if(t-c.returnAt>.8)
+          for(int i=2;i<4;i++)
+            if(toeLoad[i]>=3.0 && feet[i].Z()>.024)
+              hipAssist[i]=std::min(3.,hipAssist[i]+4.*(feet[i].Z()-.0201));
       }
       Eigen::Vector3f goal=Eigen::Vector3f::Zero();
       if(manual) {
@@ -209,7 +219,13 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
             c.start=t; c.stand=q; c.target=c.ball;
             for(int j=0;j<12;j++) c.support[j]=20*(nominal[j]+(j%3==0?.125:.25)*action[j]-q[j]);
           }
-          if(c.start>=0 && c.motionTime(t-c.start)>18.5 && !c.failed) phase=7;
+          if(c.start>=0 && c.motionTime(t-c.start)>18.5 && !c.failed) {
+            if(!releaseRequest.empty() && std::ifstream(releaseRequest)) {
+              // Preserve the original world-space pickup XY, clear the floor by 9 mm.
+              c.target.Z(.024);
+              phase=15;
+            } else phase=7;
+          }
         } else if(phase==4 && speed>0 && std::abs(v.X())<.1) phase=5;
         if(phase==7) {
           goal.x()=std::clamp(2.*(px+.68),-.36,.28);
@@ -225,8 +241,19 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
           // Only report completion once both rear feet are on the floor.
           if(px< (c.enabled? -3.65:-3.67) && brakeAt<0) brakeAt=t;
           if(brakeAt>=0) {
-            bool clear=true;
-            for(auto &f:feet) clear &= f.X()< -3.46 && f.Z()<.033;
+            bool pastEdge=true, grounded=true;
+            for(auto &f:feet) {
+              pastEdge &= f.X()< -3.46;
+              grounded &= f.Z()<.033;
+            }
+            const bool clear=pastEdge && grounded;
+            // Once the last swing is over there may be no space for another
+            // step. Start the landing support before waiting for touchdown.
+            if(c.enabled && pastEdge && !grounded && t-brakeAt>1.5 &&
+               px<=-3.72 && std::abs(v.X())<.05) {
+              for(int i=2;i<4;i++)
+                toeLoad[i]=std::clamp(toeLoad[i]+4.*(feet[i].Z()-.0201),0.,3.0);
+            }
             goal.setZero();
             // Allow the last swing to settle before requesting a short extra step.
             if(!clear && t-brakeAt>.66 && px> (c.enabled? -3.685:-3.705)) goal.x()=.24;
@@ -252,7 +279,12 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
             goal.y()=std::clamp(2.2*lateral,-.23,.23);
             if(remaining<.055) { goal.setZero(); ++phase; }
           };
-          if(phase==6 && t-c.returnAt>3.5) phase=8;
+          if(phase==6 && t-c.returnAt>3.5) {
+            if(!releaseRequest.empty() && std::ifstream(releaseRequest)) {
+              c.target={px-.11,py+.255,.024};
+              phase=15;
+            } else phase=8;
+          }
           switch(phase) {
             case 8:
               goal.y()=.32;
@@ -266,9 +298,10 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
             case 13: turn(-M_PI); break;
             case 14: drive(px+5.98,py+6.,.72); break;
             case 15:
-              if(std::hypot(v.X(),v.Y())<.075 && std::hypot(px+6,py+6)<.21) {
+              if(std::hypot(v.X(),v.Y())<.075 &&
+                 (std::hypot(px+6,py+6)<.21 || (!releaseRequest.empty() && std::ifstream(releaseRequest)))) {
                 c.placing=true; c.placeAt=t;
-                c.target={px-.11,py+.255,.045};
+                if(std::hypot(px+6,py+6)<.21) c.target={px-.11,py+.255,.045};
                 c.stand=q; c.bias.setZero();
                 for(int j=0;j<12;j++) c.support[j]=20*(nominal[j]+(j%3==0?.125:.25)*action[j]-q[j]);
                 phase=16;
@@ -352,7 +385,11 @@ class Go2Policy : public System, public ISystemConfigure, public ISystemPreUpdat
         double retreat=Carry::smooth((-worldPose(base.Entity(),ecm).Pos().X()-3.685)/.075);
         tau-=2.4*retreat;
       }
-      if(phase==6 && j%3==2) tau+=toeLoad[j/3];
+      // Draw the unloaded hind leg inward while extending its knee. The
+      // left and right hips need opposite signs.
+      if((phase==5 || phase==6) && (j==6 || j==9))
+        tau+=(j==9?-1.:1.)*(phase==5?toeLoad[j/3]:hipAssist[j/3]);
+      if((phase==5 || phase==6) && j%3==2) tau+=toeLoad[j/3];
       joints[j].SetForce(ecm,{fallen?0.:std::clamp(tau,-23.5,23.5)});
     }
   }

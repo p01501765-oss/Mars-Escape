@@ -1,9 +1,58 @@
 import unittest
 from dialogue import Dialogue
-from language import interpret
+from language import interpret,SHORT
 from robot import START, BASE
 
 class Tests(unittest.TestCase):
+    def test_natural_ball_requests(self):
+        for phrase in ['抓取蓝色的球','抓蓝色球','取蓝色的球','把蓝球拿起来','请帮我抓一颗蓝色的球']:
+            self.assertEqual(interpret([phrase]).steps,('pick_blue',),phrase)
+        for phrase in ['蓝色的球放回原地','把蓝色的球放下','放下蓝色的球','把刚才抓到的球放下',
+                       '帮我把蓝球放地上','放下球','把球放回刚才的位置','把手里拿着的球放下']:
+            d=Dialogue()
+            d.completed(('pick_blue',))
+            allowed=('ascend','place')
+            self.assertFalse(d.hear([phrase],allowed).steps)
+            self.assertEqual(d.hear(['执行'],allowed).steps,('place',),phrase)
+            d.completed(('place',))
+            self.assertFalse(d.holding)
+
+    def test_release_guards(self):
+        d=Dialogue()
+        d.hear('放下球')
+        self.assertFalse(d.pending)
+        d.completed(('pick_blue',))
+        for phrase in ['别放下蓝球','放下红色的球','把球放在桌上','放下蓝球或者红球',
+                       ['放下球','放下红球'],['放下球','放下红球','放下蓝球']]:
+            d.hear(phrase,('ascend','place'))
+            self.assertFalse(d.pending,phrase)
+        d.completed(('ascend',))
+        d.hear('放下球',('descend',))
+        self.assertFalse(d.pending)
+        d.completed(('descend',))
+        allowed=('place','finish_delivery')
+        d.hear('把蓝球放回原地',allowed)
+        self.assertFalse(d.pending)
+        d.hear('就地放下球',allowed)
+        self.assertEqual(d.pending,('place',))
+        d.hear('把蓝球放到终点',allowed)
+        self.assertEqual(d.pending,('finish_delivery',))
+
+    def test_short_phrases(self):
+        for action,phrase in SHORT.items():
+            with self.subTest(phrase=phrase):
+                allowed=START if action in START else (action,)
+                d=Dialogue()
+                d.hear([phrase],allowed)
+                self.assertEqual(d.pending,(action,))
+                self.assertEqual(d.hear(['执行'],allowed).steps,(action,))
+
+    def test_short_alternatives(self):
+        self.assertEqual(interpret(['请抓蓝色的小球','抓蓝球']).steps,('pick_blue',))
+        for variants in [['左转','右转'],['左转','不要左转'],['抓蓝球','抓红球'],
+                         ['蹲下','停下'],['上楼梯','下楼梯']]:
+            self.assertEqual(interpret(variants).kind,'reject')
+
     def test_ambiguity_and_negation(self):
         for command in ['别抓蓝色的球','我没有让你上楼','你往后退了吗','同学正在转身','抓红球还是绿球',
                         '不可以下楼','蓝球在哪里','帮忙向右转45度','向前走三米','不要站起来',

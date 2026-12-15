@@ -1,7 +1,7 @@
 """Two-step plan confirmation with state constraints. No direct process commands from speech."""
 from dataclasses import dataclass
 from time import monotonic
-from language import interpret,describe,plan,NAMES
+from language import interpret,describe,plan,NAMES,COLORS
 from robot import BASE,PICKS,DELIVERY,START
 
 
@@ -14,6 +14,8 @@ def validate(steps,allowed,standing=True,holding=False):
         if action not in allowed:
             if action=='descend':
                 return '下楼要从平台出发，请先上楼。'
+            if action=='finish_delivery':
+                return '请先指定颜色，例如“把蓝球送到终点”。'
             if action=='place':
                 return '还没有到放球位置，请先拿球，或从平台下楼。'
             if action in PICKS+DELIVERY+('goal',):
@@ -49,6 +51,8 @@ class Dialogue:
         self.deadline=0.
         self.standing=True
         self.holding=False
+        self.held_color=''
+        self.at_pickup=False
 
     def clear(self):
         self.pending=()
@@ -58,8 +62,16 @@ class Dialogue:
         for action in steps:
             if action in ('sit','up'):
                 self.standing=action=='up'
-            if action in PICKS or action=='place':
-                self.holding=action!='place'
+            if action in PICKS:
+                self.holding=True
+                self.held_color=action.split('_')[1]
+                self.at_pickup=True
+            elif action in ('place','finish_delivery') or action in DELIVERY:
+                self.holding=False
+                self.held_color=''
+                self.at_pickup=False
+            elif action in ('ascend','descend'):
+                self.at_pickup=False
         self.last=tuple(steps)
 
     def hear(self,words,allowed=START,busy=False,now=None):
@@ -102,9 +114,25 @@ class Dialogue:
             return Reply(result.info)
         if result.kind!='plan':
             return Reply(result.info)
+        if self.holding and (result.steps==('place',) or result.steps[0] in DELIVERY):
+            delivery=result.steps[0] in DELIVERY
+            color=result.steps[0].split('_')[1] if delivery else result.ball
+            if color and color!=self.held_color:
+                ball=next(cn for cn,en in COLORS.items() if en==self.held_color)+'球'
+                return Reply('现在拿的是'+ball+'，请核对颜色。')
+            if delivery:
+                result=plan('finish_delivery')
+                if 'finish_delivery' not in allowed:
+                    return Reply('请先带球走完楼梯，再说“送到终点”。')
+            if result.original and not self.at_pickup:
+                return Reply('已经离开取球点，不能放回原处。可以下楼后说“就地放下球”。')
         issue=validate(result.steps,allowed,self.standing,self.holding)
         if issue:
             return Reply(issue)
         self.pending=result.steps
         self.deadline=t+45
+        if self.pending==('place',) and self.held_color:
+            ball=next(cn for cn,en in COLORS.items() if en==self.held_color)+'球'
+            target='放回取球点' if self.at_pickup else '放在当前地面'
+            return Reply('请确认：把'+ball+target+'。说“执行”或点击确认。')
         return Reply('请确认：'+describe(self.pending)+'。说“执行”或点击确认。')

@@ -1,6 +1,6 @@
 """One owner of a WSL voice session. Only dispatch a step after READY."""
 from pathlib import Path
-import threading, subprocess, time, sys
+import threading, subprocess, time, sys, os
 
 ROOT=Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
 BASE=('come','away','left','right','up','sit')
@@ -15,6 +15,9 @@ class Robot:
         self.log=log
         self.proc=None
         self.allowed=START
+        self.harmonic=os.environ.get('ME332_VOICE_RL')=='1'
+        if self.harmonic:
+            self.allowed=PICKS+DELIVERY
         self.done=False
         self.blocked=''
         self.stopped=False
@@ -24,8 +27,9 @@ class Robot:
     def launch(self,mode):
         self.mode=mode
         self.allowed=()
-        self.proc=subprocess.Popen(['wsl.exe','-d','Ubuntu-22.04','--exec','python3','-u',
-            'session.py',str(self.gui).lower(),mode],cwd=ROOT/'sim',
+        distro,script=('Ubuntu-24.04','rl_voice.py') if self.harmonic else ('Ubuntu-22.04','session.py')
+        self.proc=subprocess.Popen(['wsl.exe','-d',distro,'--exec','python3','-u',
+            script,str(self.gui).lower(),mode],cwd=ROOT/'sim',
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW,text=True,encoding='utf8',errors='replace')
         threading.Thread(target=self.read,daemon=True).start()
@@ -60,6 +64,15 @@ class Robot:
     def execute(self,steps,report=print):
         if self.stopped or self.done:
             raise RuntimeError('请先重置场景')
+        if self.harmonic and not self.proc:
+            if steps[0] not in self.allowed:
+                raise RuntimeError('请先选择要抓取或运送的球')
+            report(steps[0])
+            self.launch(steps[0])
+            self.wait(400)
+            steps=steps[1:]
+            if not steps:
+                return
         if steps[0] in DELIVERY:
             if self.proc:
                 raise RuntimeError('终点运送需要独立场景，请先重置')

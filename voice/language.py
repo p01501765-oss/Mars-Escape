@@ -5,8 +5,26 @@ from train import predict
 from robot import BASE,PICKS,START,DELIVERY
 
 COLORS={'红':'red','绿':'green','蓝':'blue'}
+# The desk and the parser share the same short, natural phrases.
+SHORT={'come':'向前走','away':'往后退','left':'向左转','right':'向右转',
+       'sit':'蹲下','up':'站起来','ascend':'上楼梯','descend':'下楼梯',
+       'place':'放下球','goal':'去终点'}
+for color,code in COLORS.items():
+    SHORT['pick_'+code]='抓'+color+'球'
+    SHORT['deliver_'+code]='把'+color+'球送到终点'
+SHORT['finish_delivery']='送到终点'
+DIRECT={phrase:action for action,phrase in SHORT.items()}
+DIRECT.update({'前进':'come','后退':'away','左转':'left','右转':'right',
+               '坐下':'sit','起立':'up','上楼':'ascend','下楼':'descend','放球':'place'})
+
+def direct_action(text):
+    phrase=re.sub(r'^(?:小狗)?(?:请|帮我)?','',clean(text))
+    phrase=re.sub(r'([红蓝绿])(?:色的?|的)?小?球',r'\1球',phrase)
+    return DIRECT.get(phrase)
+
 NAMES=dict(come='向前走约30厘米',away='后退约30厘米',left='左转90度',right='右转90度',
            sit='蹲下',up='站起来',ascend='上楼梯',descend='下楼梯',place='就地放下球',goal='走到终点')
+NAMES['finish_delivery']='把手里的球送到终点并放下'
 for cn,en in COLORS.items():
     NAMES['pick_'+en]='抓取'+cn+'球'
     NAMES['deliver_'+en]='取'+cn+'球，翻越楼梯，运到终点并放下'
@@ -19,6 +37,8 @@ class Result:
     kind:str
     steps:tuple=()
     info:str=''
+    ball:str=''
+    original:bool=False
     def code(self):
         return ' '.join(self.steps) if self.kind=='plan' else self.kind
 
@@ -56,6 +76,26 @@ NEG=r'别|不许|不能不|不要|不必|不想|不用|不准|不需要|先不|�
 STOP=r'紧急停止|急停|停下|停住|停一停|暂停|停止|别动|不要动|别走了|停一下|原地等|取消|算了|停一会|^小狗停$|^停$|^停吧$|^等一下$'
 PICK=r'拿|抓|捡|夹|拾|取|叼|衔|搬|运|带|送|拣|捧'
 PLACE=r'放下|放到|放在|松开|松爪|放开|放回|放好|放这|放地|放掉|释放'
+# Match the whole request. A colour is a property of the ball, not another action.
+BALL=r'(?:手里(?:拿着)?的|手上拿的|爪子里的|抓到的|抓着的|这|那)?(?:一?[个颗只])?(?:[红绿蓝](?:色的?|的)?)?小?球'
+PREFIX=r'(?:(?:请|麻烦)你?|小狗|狗狗|机器狗|帮我|给我|现在|先|能不能|可以|慢慢地?|轻轻地?)*'
+SUFFIX=r'(?:一下|吧|好吗|可以吗|好不好|啊|呀)*'
+HERE=r'(?:原地|原处|原来(?:的)?位置|刚才的位置|地上|地面上?|这里|这儿|旁边的地上)'
+DROP=rf'(?:放下|放下来|放开|放掉|松开|放回(?:到{HERE}|{HERE})?|放(?:到|在)?{HERE}|放好|释放)'
+GRAB=r'(?:抓取|抓住|抓起|抓起来|拿起|拿起来|拿到|捡起|捡起来|拾起|夹起|夹住|取出|拿|抓|取|捡|夹|叼起)'
+
+def ball_request(s,colors):
+    noun=rf'(?:把|将)?{BALL}'
+    if re.fullmatch(rf'{PREFIX}{noun}放(?:到|在)终点{SUFFIX}',s):
+        return plan('deliver_'+colors[0] if colors else 'finish_delivery')
+    release=rf'(?:{noun}(?:轻轻地?|慢慢地?|就地)?{DROP}|{DROP}(?:一下)?(?:{BALL})?|放{BALL}(?:(?:到|在)?{HERE})?)'
+    if re.fullmatch(rf'{PREFIX}(?:就地|原地)?{release}{SUFFIX}',s):
+        return Result('plan',('place',),NAMES['place'],colors[0] if colors else '',
+                      match('原地|原处|原来|刚才的位置|放回',s))
+    if re.fullmatch(rf'{PREFIX}(?:{noun}{GRAB}|{GRAB}(?:一下)?{BALL}(?:起来)?){SUFFIX}',s):
+        if not colors:
+            return Result('ask',('pick_?',),'想抓哪种颜色的球？')
+        return plan('pick_'+colors[0])
 CROSS=r'翻过|穿过|跨过|越过|走过|翻越|上下楼|另一边|对面|那头|另一头|下楼|下台阶'
 SPLIT=r'然后再|然后|接着|紧接着|随后|之后再|之后|再|并且|最后|接下来|接下去|完了以后|接下来'
 PATTERNS={
@@ -100,6 +140,9 @@ def simple(s,version):
     return None
 
 def parse(text,version='policy'):
+    action=direct_action(text)
+    if action:
+        return plan(action)
     s=normalize(clean(text))
     if not s or len(s)>110:
         return reject()
@@ -111,6 +154,7 @@ def parse(text,version='policy'):
         return Result('stop',(),'已取消。')
     if s in ('现在执行','执行任务','开始执行任务','就按你说的做','照这个做','就这么办','按计划执行','没错就这样','开始行动','请执行','执行一下','确定执行','没问题执行吧'):
         return Result('confirm')
+    s=s.replace('放回刚才的位置','放回原处').replace('刚才抓到的球','抓到的球')
     if match(r'正在|没有|并未|没叫|不是让|并非|刚才|好像|可能|本来|假设|打算|上次|如果|看见|他在|她在|让[我他她]|看到|看着|同学|告诉|比赛|请问|拍张|这句话|据说|应该|我想去|我在|我自己|我准备|记得|你能说|学会|以为|解释|例子|意思|想象|谁在|计划|要是|曾经|我曾|你曾|刚刚|布阵|复诊|你得先学|演讲|念一遍|说一遍|会说|已经|让小狗|比如|他说|讲一讲|他想|打个比方|大家都|打算',s):
         return reject('听起来是描述、转述或提问，未下发动作。')
     if re.fullmatch(r'(好的?|可以|没错|对的?|确认|确定|是的?|执行|开始|出发|就这样|是这个|没问题|继续|走吧|按这个|就这么做|没错的)(执行|开始|行动|继续|出发|确认|吧|啊|了|就行|走吧)*',s):
@@ -141,6 +185,11 @@ def parse(text,version='policy'):
     colors=color_of(s)
     if len(colors)>1 or match(r'都拿|都要|都抓|全拿|两个球|两种|两颗|红酒|球和|球跟|球与|球还有',s):
         return reject('一次只能选一种颜色。')
+    request=ball_request(s,colors)
+    if request:
+        return request
+    if match(r'桌上|桌子|椅子|架子|箱子|手上|水里|窗台|屋顶',s) and match(PLACE,s):
+        return reject('目前只能在平地放球。')
     if re.fullmatch(r'(就|要|那就|选|用|换成|改成|是|我要|拿|帮我选)*(红|蓝|绿)(色)?(的)?(那个|那颗|那一个|那只|小球|球)?(吧|啊|的)?',s) and not match(PICK,s):
         return Result('color',tuple(colors))
     if '球' in s and match(PICK,s):
@@ -196,6 +245,17 @@ def interpret(texts,version='policy'):
         return parse(texts,version)
     if not texts:
         return reject('没有听清，请靠近麦克风再说一次。')
+    # A displayed short phrase takes precedence over guesses from the classifier.
+    # Conflicting commands, negatives and stops still require clarification.
+    direct=direct_action(texts[0])
+    if direct and direct!='place':
+        if any(match(NEG,normalize(clean(t))) for t in texts[1:]):
+            return reject('可能包含否定，请再说一次。')
+        for alternative in texts[1:]:
+            other=parse(alternative,'rules')
+            if other.kind in ('stop','confirm') or (other.kind=='plan' and other.steps!=(direct,)):
+                return reject('听到了不同的指令，请只说一个动作。')
+        return plan(direct)
     results=[parse(s,version) for s in texts]
     top=results[0]
     if top.kind=='stop':
@@ -221,6 +281,11 @@ def interpret(texts,version='policy'):
             if r.kind=='plan' and len(r.steps)==1 and r.steps[0] in PICKS and color_of(texts[0])==[r.steps[0][5:]]:
                 return r
     if top.kind=='plan':
+        if top.steps==('place',):
+            balls={r.ball for r in results if r.ball}
+            if len(balls)>1:
+                return reject('没有听清球的颜色，请再说一次。')
+            top=Result('plan',top.steps,top.info,next(iter(balls),''),any(r.original for r in results))
         alternatives={r.steps for r in results[:3] if r.kind=='plan'}
         if len(alternatives)>1:
             return reject('语音可能对应多个动作，请再说一次。')

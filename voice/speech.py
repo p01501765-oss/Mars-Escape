@@ -27,7 +27,7 @@ class Speech:
                 raise ValueError('需要 16 kHz 单声道 16 位 WAV')
             return self.decode(f.readframes(f.getnframes()))
 
-    def listen(self,cancel,status,device=None):
+    def listen(self,cancel,status,device=None,*,finish=None,level=None):
         import sounddevice as sd
         from collections import deque
         q=queue.Queue()
@@ -45,6 +45,13 @@ class Speech:
             while not cancel.is_set() and time.monotonic()-start<15:
                 data=q.get(timeout=2)
                 rms=float(np.sqrt(np.mean(np.frombuffer(data,'<i2').astype(float)**2)))
+                if level is not None:
+                    level(float(np.clip(40*np.log10(max(1.,rms)/25),0,100)))
+                if finish is not None and finish.is_set():
+                    if not chunks:
+                        chunks.extend(prefix)
+                    chunks.append(data)
+                    break
                 if not chunks:
                     prefix.append(data)
                     ambient.append(rms)
