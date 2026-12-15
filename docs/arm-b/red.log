@@ -1,0 +1,6 @@
+Ball red, peak offset after lift 2.40 mm, final height 0.893 m
+Feet near each tread: [['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh'], ['rf', 'lf', 'rh', 'lh']]
+Crossing 7.44s, final (-3.755, -3.756), max z 0.621m, peak roll/pitch 6.3/26.6 deg, max arm error 3.86 deg
+PASS corridor, upright, stow, alignment, summit, treads, clear, stop, selected, close, lift, carry, fold
+Release 75.48s, folded 82.90s, ball (-6.0375, -5.7558, 0.0360), radius 0.247m, drift 0.01mm
+PASS held, arrived, lowered, released, settled, withdrawn, parked

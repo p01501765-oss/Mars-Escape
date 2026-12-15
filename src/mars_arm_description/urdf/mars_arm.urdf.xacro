@@ -2,7 +2,7 @@
 <robot name="mars_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ================================================= -->
-  <!-- Mars Escape Arm V4.1                                -->
+  <!-- Mars Escape Arm V5 B (V4.1 physics)                                -->
   <!-- Units: m, kg                                      -->
   <!-- ================================================= -->
 
@@ -31,41 +31,26 @@
   <!-- Materials: unique names avoid Go2 material clash -->
   <!-- ================================================= -->
 
-  <material name="mars_arm_silver">
-    <color rgba="0.82 0.84 0.86 1.0"/>
-  </material>
+  <!-- Inline RGBA survives the gz sdf conversion used by the RL demo. -->
+  <xacro:property name="mars_palette" value="${dict(white='0.91 0.925 0.95 1',
+      graphite='0.16 0.18 0.21 1', orange='1.0 0.35 0.035 1', black='0.038 0.043 0.05 1')}"/>
 
-  <material name="mars_arm_dark">
-    <color rgba="0.12 0.15 0.18 1.0"/>
-  </material>
-
-  <material name="mars_arm_blue">
-    <color rgba="0.04 0.30 0.72 1.0"/>
-  </material>
-
-  <material name="mars_arm_black">
-    <color rgba="0.035 0.04 0.05 1.0"/>
-  </material>
-
-  <!-- Use the same primitive for the rendered surface and collision. -->
-  <xacro:macro name="mars_arm_box" params="name xyz size material">
-    <visual name="${name}">
-      <origin xyz="${xyz}"/>
-      <geometry><box size="${size}"/></geometry>
-      <material name="${material}"/>
+  <!-- Visual skins in link coordinates. Keep the V4.1 collision primitives independent. -->
+  <xacro:macro name="mars_skin" params="part finish">
+    <visual name="${part}_${finish}">
+      <geometry><mesh filename="file://$(find mars_arm_description)/urdf/b/${part}_${finish}.stl"/></geometry>
+      <material name="mars_arm_${finish}"><color rgba="${mars_palette[finish]}"/></material>
     </visual>
+  </xacro:macro>
+
+  <xacro:macro name="mars_arm_box" params="name xyz size">
     <collision name="${name}">
       <origin xyz="${xyz}"/>
       <geometry><box size="${size}"/></geometry>
     </collision>
   </xacro:macro>
 
-  <xacro:macro name="mars_arm_cylinder" params="name xyz radius length material rpy:='0 0 0'">
-    <visual name="${name}">
-      <origin xyz="${xyz}" rpy="${rpy}"/>
-      <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
-      <material name="${material}"/>
-    </visual>
+  <xacro:macro name="mars_arm_cylinder" params="name xyz radius length rpy:='0 0 0'">
     <collision name="${name}">
       <origin xyz="${xyz}" rpy="${rpy}"/>
       <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
@@ -77,15 +62,18 @@
   <!-- ================================================= -->
 
   <link name="mars_arm_base_link">
+    <xacro:mars_skin part="base" finish="black"/>
+    <xacro:mars_skin part="base" finish="graphite"/>
+    <xacro:mars_skin part="base" finish="white"/>
+
 
     <xacro:mars_arm_box name="mounting_plate" xyz="0 0 ${arm_base_thickness/2}"
-                        size="${arm_base_length} ${arm_base_width} ${arm_base_thickness}"
-                        material="mars_arm_silver"/>
+                        size="${arm_base_length} ${arm_base_width} ${arm_base_thickness}"/>
     <xacro:mars_arm_cylinder name="bearing_base" xyz="0 0 0.017"
-                             radius="0.043" length="0.014" material="mars_arm_dark"/>
+                             radius="0.043" length="0.014"/>
     <!-- This stationary collar reaches the lower face of the rotating turret. -->
     <xacro:mars_arm_cylinder name="bearing_collar" xyz="0 0 0.034"
-                             radius="0.034" length="0.022" material="mars_arm_silver"/>
+                             radius="0.034" length="0.022"/>
 
     <inertial>
       <origin xyz="0 0 0.014"/>
@@ -101,14 +89,18 @@
   <!-- ================================================= -->
 
   <link name="turret_link">
+    <xacro:mars_skin part="turret" finish="graphite"/>
+    <xacro:mars_skin part="turret" finish="white"/>
+    <xacro:mars_skin part="pedestal" finish="white"/>
+
 
     <xacro:mars_arm_cylinder name="turntable" xyz="0 0 0.0175"
-                             radius="0.040" length="0.035" material="mars_arm_dark"/>
+                             radius="0.040" length="0.035"/>
     <xacro:mars_arm_box name="shoulder_pedestal" xyz="0 0 0.054"
-                        size="0.045 0.042 0.061" material="mars_arm_silver"/>
+                        size="0.045 0.042 0.061"/>
     <!-- Shoulder motor is fixed to the turret. The upper arm straddles it. -->
     <xacro:mars_arm_cylinder name="shoulder_motor" xyz="0 0 0.095" rpy="${pi/2} 0 0"
-                             radius="0.034" length="0.054" material="mars_arm_dark"/>
+                             radius="0.034" length="0.054"/>
 
     <inertial>
       <origin xyz="0 0 0.055"/>
@@ -134,32 +126,44 @@
   <!-- ================================================= -->
 
   <link name="upper_arm_link">
+    <xacro:mars_skin part="upper" finish="black"/>
+    <xacro:mars_skin part="upper" finish="graphite"/>
+    <xacro:mars_skin part="upper" finish="orange"/>
+    <xacro:mars_skin part="upper" finish="white"/>
+    <xacro:mars_skin part="shoulder_left" finish="white"/>
+    <xacro:mars_skin part="shoulder_right" finish="white"/>
+    <xacro:mars_skin part="elbow_left" finish="white"/>
+    <xacro:mars_skin part="elbow_right" finish="white"/>
+    <xacro:mars_skin part="shoulder" finish="black"/>
+    <xacro:mars_skin part="shoulder" finish="graphite"/>
+    <xacro:mars_skin part="shoulder" finish="orange"/>
+
 
     <!-- 5 mm axial gaps between the shoulder motor and the two moving ears. -->
     <xacro:mars_arm_cylinder name="shoulder_ear_left" xyz="0 0.037 0" rpy="${pi/2} 0 0"
-                             radius="0.028" length="0.010" material="mars_arm_blue"/>
+                             radius="0.028" length="0.010"/>
     <xacro:mars_arm_cylinder name="shoulder_ear_right" xyz="0 -0.037 0" rpy="${pi/2} 0 0"
-                             radius="0.028" length="0.010" material="mars_arm_blue"/>
+                             radius="0.028" length="0.010"/>
     <xacro:mars_arm_box name="shoulder_yoke_left" xyz="0.029 0.037 0"
-                        size="0.050 0.010 0.030" material="mars_arm_silver"/>
+                        size="0.050 0.010 0.030"/>
     <xacro:mars_arm_box name="shoulder_yoke_right" xyz="0.029 -0.037 0"
-                        size="0.050 0.010 0.030" material="mars_arm_silver"/>
+                        size="0.050 0.010 0.030"/>
     <xacro:mars_arm_box name="shoulder_crosspiece" xyz="0.051 0 0"
-                        size="0.018 0.084 0.038" material="mars_arm_silver"/>
+                        size="0.018 0.084 0.038"/>
     <xacro:mars_arm_box name="upper_beam" xyz="0.113 0 0"
-                        size="0.134 0.050 0.040" material="mars_arm_silver"/>
+                        size="0.134 0.050 0.040"/>
     <xacro:mars_arm_box name="upper_beam_panel" xyz="0.117 0 0.021"
-                        size="0.100 0.026 0.002" material="mars_arm_blue"/>
+                        size="0.100 0.026 0.002"/>
 
     <!-- Elbow fork stays with the upper arm. Its hub belongs to the forearm. -->
     <xacro:mars_arm_box name="elbow_yoke_left" xyz="${arm_upper_length - 0.024} 0.028 0"
-                        size="0.054 0.010 0.032" material="mars_arm_silver"/>
+                        size="0.054 0.010 0.032"/>
     <xacro:mars_arm_box name="elbow_yoke_right" xyz="${arm_upper_length - 0.024} -0.028 0"
-                        size="0.054 0.010 0.032" material="mars_arm_silver"/>
+                        size="0.054 0.010 0.032"/>
     <xacro:mars_arm_cylinder name="elbow_ear_left" xyz="${arm_upper_length} 0.028 0" rpy="${pi/2} 0 0"
-                             radius="0.028" length="0.010" material="mars_arm_blue"/>
+                             radius="0.028" length="0.010"/>
     <xacro:mars_arm_cylinder name="elbow_ear_right" xyz="${arm_upper_length} -0.028 0" rpy="${pi/2} 0 0"
-                             radius="0.028" length="0.010" material="mars_arm_blue"/>
+                             radius="0.028" length="0.010"/>
 
     <inertial>
       <origin xyz="${arm_upper_length/2} 0 0"/>
@@ -184,22 +188,30 @@
   <!-- ================================================= -->
 
   <link name="forearm_link">
+    <xacro:mars_skin part="fore" finish="black"/>
+    <xacro:mars_skin part="fore" finish="graphite"/>
+    <xacro:mars_skin part="fore" finish="orange"/>
+    <xacro:mars_skin part="fore" finish="white"/>
+    <xacro:mars_skin part="wrist_left" finish="white"/>
+    <xacro:mars_skin part="wrist_right" finish="white"/>
+    <xacro:mars_skin part="intake" finish="graphite"/>
+
 
     <xacro:mars_arm_cylinder name="elbow_hub" xyz="0 0 0" rpy="${pi/2} 0 0"
-                             radius="0.025" length="0.032" material="mars_arm_dark"/>
+                             radius="0.025" length="0.032"/>
     <xacro:mars_arm_box name="forearm_beam" xyz="0.103 0 0"
-                        size="0.174 0.036 0.032" material="mars_arm_dark"/>
+                        size="0.174 0.036 0.032"/>
     <xacro:mars_arm_box name="forearm_panel" xyz="0.115 0 0.018"
-                        size="0.126 0.024 0.004" material="mars_arm_silver"/>
+                        size="0.126 0.024 0.004"/>
 
     <xacro:mars_arm_box name="wrist_yoke_left" xyz="${arm_fore_length - 0.021} 0.023 0"
-                        size="0.046 0.012 0.024" material="mars_arm_dark"/>
+                        size="0.046 0.012 0.024"/>
     <xacro:mars_arm_box name="wrist_yoke_right" xyz="${arm_fore_length - 0.021} -0.023 0"
-                        size="0.046 0.012 0.024" material="mars_arm_dark"/>
+                        size="0.046 0.012 0.024"/>
     <xacro:mars_arm_cylinder name="wrist_ear_left" xyz="${arm_fore_length} 0.023 0" rpy="${pi/2} 0 0"
-                             radius="0.022" length="0.010" material="mars_arm_silver"/>
+                             radius="0.022" length="0.010"/>
     <xacro:mars_arm_cylinder name="wrist_ear_right" xyz="${arm_fore_length} -0.023 0" rpy="${pi/2} 0 0"
-                             radius="0.022" length="0.010" material="mars_arm_silver"/>
+                             radius="0.022" length="0.010"/>
 
     <inertial>
       <origin xyz="${arm_fore_length/2} 0 0"/>
@@ -224,13 +236,17 @@
   <!-- ================================================= -->
 
   <link name="wrist_link">
+    <xacro:mars_skin part="wrist" finish="graphite"/>
+    <xacro:mars_skin part="wrist" finish="orange"/>
+    <xacro:mars_skin part="wrist" finish="white"/>
+
 
     <xacro:mars_arm_cylinder name="wrist_hub" xyz="0 0 0" rpy="${pi/2} 0 0"
-                             radius="0.020" length="0.026" material="mars_arm_dark"/>
+                             radius="0.020" length="0.026"/>
     <xacro:mars_arm_box name="wrist_shell" xyz="${(arm_wrist_length + 0.012)/2} 0 0"
-                        size="${arm_wrist_length - 0.012} 0.026 0.027" material="mars_arm_blue"/>
+                        size="${arm_wrist_length - 0.012} 0.026 0.027"/>
     <xacro:mars_arm_box name="wrist_panel" xyz="0.046 0 0.0145"
-                        size="0.040 0.016 0.002" material="mars_arm_silver"/>
+                        size="0.040 0.016 0.002"/>
 
     <inertial>
       <origin xyz="${arm_wrist_length/2} 0 0"/>
@@ -255,12 +271,14 @@
   <!-- ================================================= -->
 
   <link name="gripper_base">
+    <xacro:mars_skin part="palm" finish="black"/>
+    <xacro:mars_skin part="palm" finish="graphite"/>
+
 
     <xacro:mars_arm_cylinder name="gripper_plate" xyz="${arm_gripper_thickness/2} 0 0" rpy="0 ${pi/2} 0"
-                             radius="${arm_gripper_radius}" length="${arm_gripper_thickness}"
-                             material="mars_arm_dark"/>
+                             radius="${arm_gripper_radius}" length="${arm_gripper_thickness}"/>
     <xacro:mars_arm_cylinder name="gripper_cap" xyz="${arm_gripper_thickness + 0.004} 0 0" rpy="0 ${pi/2} 0"
-                             radius="0.016" length="0.008" material="mars_arm_blue"/>
+                             radius="0.016" length="0.008"/>
 
     <inertial>
       <origin xyz="${arm_gripper_thickness/2} 0 0"/>
@@ -284,15 +302,22 @@
   <xacro:macro name="three_finger_link" params="link_name">
 
     <link name="${link_name}">
+      <xacro:mars_skin part="finger" finish="black"/>
+      <xacro:mars_skin part="finger" finish="orange"/>
+
       <xacro:mars_arm_cylinder name="finger_shaft" xyz="${arm_finger_shaft_length/2} 0 0" rpy="0 ${pi/2} 0"
-                               radius="${arm_finger_radius}" length="${arm_finger_shaft_length}"
-                               material="mars_arm_dark"/>
+                               radius="${arm_finger_radius}" length="${arm_finger_shaft_length}"/>
       <xacro:mars_arm_cylinder name="finger_tip" xyz="${(arm_finger_tip_start + arm_finger_length)/2} 0 0"
                                rpy="0 ${pi/2} 0" radius="${arm_finger_tip_radius}"
-                               length="${arm_finger_length - arm_finger_tip_start}" material="mars_arm_blue"/>
+                               length="${arm_finger_length - arm_finger_tip_start}"/>
       <!-- Local -Z faces the gripping axis on all three rotated fingers. -->
+      <visual name="finger_pad">
+        <origin xyz="0.0645 0 -0.0040"/>
+        <geometry><box size="${arm_finger_pad_length} 0.005 0.0018"/></geometry>
+        <material name="mars_arm_black"><color rgba="${mars_palette['black']}"/></material>
+      </visual>
       <xacro:mars_arm_box name="finger_pad" xyz="0.0645 0 -0.0040"
-                          size="${arm_finger_pad_length} 0.005 0.0018" material="mars_arm_black"/>
+                          size="${arm_finger_pad_length} 0.005 0.0018"/>
 
       <inertial>
         <origin xyz="${arm_finger_length/2} 0 0"/>
