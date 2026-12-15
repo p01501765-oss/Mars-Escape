@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+"..\.gesture-env\Scripts\python.exe" play.py
+if errorlevel 1 pause

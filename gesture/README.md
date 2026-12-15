@@ -1,5 +1,19 @@
 # ME332 智能手势交互
 
+## 双手互动模式
+
+在当前演示机双击 `play.cmd`，等摄像头窗口显示 READY。先移开双手半秒，看到 Show both hands 后，两只手同时入镜，左右间距约半屏。下面任选一个动作，在 1.5 秒内完成。每次动作结束都要让双手离开画面再开始下一次。
+
+| 双手动作 | Go2 的回应 |
+|---|---|
+| 两手同高，从两侧向中间合拍，靠近即可，无需出声 | wiggle，左右扭动两次 |
+| 两手保持间距，同向横移约五分之一屏，再摆回来 | dance，侧步摆身 |
+| 两手从画面下方一起竖直举高约三分之一屏 | spin，原地转一圈 |
+
+在摄像头窗口按 Esc 退出。只识别双手轨迹，不使用麦克风，不保存视频。运行期间不接收下一条指令。原有单手模式仍使用下方入口。
+
+此独立平地演示使用 Windows 的 `.gesture-env` 和 WSL Ubuntu-24.04 的 Gazebo Harmonic。依赖本机 `~/mars-b-test` 中的 B 款整机展开文件 `paired.urdf`、`policy.pt`、`libMe332RL.so`、Gazebo Python 绑定和渲染插件。迁移机器时需要重新准备这些依赖，确保 URDF 内网格路径有效。可用 `python play.py --preview` 单测摄像头，或在 WSL 的 gesture 目录运行 `bash play.sh --test` 依次执行三个动作。原有 ROS 2 课程场景不受影响。
+
 本机使用 Windows 摄像头和 Ubuntu-22.04 中已有的 ~/Mars-Escape 工作区。适用于本机课程 Gazebo 仿真。原有控制器和连续任务脚本保持不变。
 
 ## 快速演示

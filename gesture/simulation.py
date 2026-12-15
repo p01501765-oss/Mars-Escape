@@ -5,11 +5,12 @@ from motion import ROOT
 
 
 class Simulation:
-    def __init__(self, color='blue', gui=True):
+    def __init__(self, color='blue', gui=True, *, play=False):
         self.allowed=[]
         self.status='Starting Gazebo'
-        self.proc=subprocess.Popen(['wsl.exe','-d','Ubuntu-22.04','--exec','bash',
-                                    'launch.sh',str(gui).lower(),color],cwd=ROOT,
+        command = (['wsl.exe','-d','Ubuntu-24.04','--exec','bash','play.sh'] if play else
+                   ['wsl.exe','-d','Ubuntu-22.04','--exec','bash','launch.sh',str(gui).lower(),color])
+        self.proc=subprocess.Popen(command,cwd=ROOT,
                                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT,text=True,encoding='utf8',errors='replace')
         self.reader=threading.Thread(target=self.read,daemon=True)
